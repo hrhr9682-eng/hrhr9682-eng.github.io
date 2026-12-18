@@ -426,6 +426,16 @@ panel.classList.add('on');body.scrollTop=0;try{location.hash=k}catch(e){}}
 
 
 
+function dhikrSectionBackButton(){
+ const b=chip('‹ رجوع إلى قسم الذكر',()=>categoryActions('قسم الذِكر',[
+  ['الأذكار',()=>faithCenter('hub')],
+  ['المسبحة الإلكترونية',()=>tasbeehCenter()],
+  ['مواقيت الصلاة',()=>prayerCenter()],
+  ['اتجاه القبلة',()=>qiblaCenter()]
+ ]));
+ b.style.display='block';b.style.margin='4px auto 12px';
+ return b;
+}
 function categoryActions(title,actions){
  pt.textContent=title;body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.textContent='اختر القسم الذي تريد فتحه.';body.appendChild(intro);
@@ -476,7 +486,7 @@ document.getElementById('craftSectionBtn').addEventListener('click',()=>{
 
 
 function tasbeehCenter(){
- pt.textContent='المسبحة الإلكترونية';body.innerHTML='';
+ pt.textContent='المسبحة الإلكترونية';body.innerHTML='';body.appendChild(dhikrSectionBackButton());
  const intro=document.createElement('div');intro.className='item';intro.textContent='اختر الذكر، والمس الزر الكبير مع كل مرة تردده فيها. سيُحفظ عدّ كل ذكر على هذا الجهاز.';body.appendChild(intro);
  const select=document.createElement('select');select.className='fld';select.setAttribute('aria-label','اختيار الذكر');
  ['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله','اللهم صلّ على محمد','سبحان الله وبحمده','سبحان الله العظيم','سبحان الله وبحمده سبحان الله العظيم','لا حول ولا قوة إلا بالله','حسبي الله ونعم الوكيل','لا إله إلا أنت سبحانك إني كنت من الظالمين','أستغفر الله العظيم وأتوب إليه','رب اغفر لي وتب علي إنك أنت التواب الرحيم','اللهم اغفر لي وارحمني واهدني وعافني وارزقني','يا حي يا قيوم برحمتك أستغيث','اللهم أعني على ذكرك وشكرك وحسن عبادتك','اللهم صلّ وسلم على نبينا محمد','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','سبحان الله والحمد لله ولا إله إلا الله والله أكبر','رضيت بالله رباً وبالإسلام ديناً وبمحمد ﷺ نبياً','اللهم إنك عفو تحب العفو فاعف عني'].forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;select.appendChild(o)});
@@ -506,6 +516,7 @@ function qiblaCenter(){
  if(!qiblaUI){
   const root=document.createElement('div');
   root.style.cssText='max-width:520px;margin:0 auto;padding:10px 4px;text-align:center';
+  root.appendChild(dhikrSectionBackButton());
   const intro=document.createElement('div');intro.className='item';intro.textContent='حدّد/حدّدي موقعك الحالي لحساب اتجاه القبلة. إذا انتقلت/انتقلتِ إلى مدينة أخرى، المس زر تحديد الموقع الحالي مرة ثانية لتحديث الاتجاه.';root.appendChild(intro);
   const compass=document.createElement('div');compass.style.cssText='width:240px;height:240px;max-width:72vw;max-height:72vw;border:6px solid var(--gold);border-radius:50%;margin:22px auto;background:radial-gradient(circle,var(--card),#f8e4e8);position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 18px rgba(90,6,48,.16)';
   const north=document.createElement('b');north.textContent='شمال';north.style.cssText='position:absolute;top:12px;color:var(--berry);font-size:16px';
@@ -536,7 +547,7 @@ function showQiblaResult(lat,lon,label){qiblaBearing=bearingToKaaba(lat,lon);qib
 async function getAppCurrentPosition(){if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){return await window.NativePrayerNotifications.getCurrentPosition()}if(!navigator.geolocation)throw new Error('تحديد الموقع غير مدعوم على هذا الجهاز.');return await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:25000,maximumAge:0}))}
 async function getQiblaLocation(){if(!qiblaUI||qiblaUI.locate.disabled)return;qiblaUI.locate.disabled=true;qiblaUI.status.textContent='جارٍ تحديد موقعك مرة واحدة…';try{const pos=await getAppCurrentPosition();showQiblaResult(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي')}catch(e){qiblaUI.status.textContent=e&&e.code===1?'لم يتم السماح بإذن الموقع. افتحي إعدادات أندرويد ← التطبيقات ← برّ الوالدين ← الأذونات ← الموقع، واسمحي أثناء الاستخدام.':(e&&e.message)||'تعذّر تحديد الموقع. فعّلي GPS وحاولي مجدداً.';qiblaUI.locate.disabled=false}}
 function prayerCenter(){
- pt.textContent='مواقيت الصلاة 🌙';body.innerHTML='';
+ pt.textContent='مواقيت الصلاة 🌙';body.innerHTML='';body.appendChild(dhikrSectionBackButton());
  const intro=document.createElement('div');intro.className='item';intro.textContent='تابع/تابعي مواقيت الصلاة في مدينتك حول العالم، وحدّث/حدّثي موقعك متى شئت/شئتِ.';body.appendChild(intro);
  
  const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
@@ -840,6 +851,7 @@ function faithCenter(view='hub'){
  const heading=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='color:var(--berry);text-align:center;margin:18px 0 10px';body.appendChild(h)};
  const back=()=>{const b=chip('‹ رجوع إلى القرآن والأذكار',()=>faithCenter('hub'));b.style.display='block';b.style.margin='4px auto 12px';body.appendChild(b)};
  if(view==='hub'){
+  body.appendChild(dhikrSectionBackButton());
   const intro=document.createElement('p');intro.textContent='يمكن اختيار القسم المطلوب.';intro.style.cssText='text-align:center;line-height:1.8;margin:12px 0 18px';body.appendChild(intro);
   const makeChoice=(label,desc,kind,action)=>{const b=document.createElement('button');b.type='button';b.className='item';b.style.cssText='display:flex;align-items:center;gap:16px;width:100%;text-align:right;padding:17px 16px;margin:14px 0;border:1px solid rgba(177,137,76,.72);border-radius:24px;background:linear-gradient(135deg,#fffaf2 0%,#f8eee8 100%);color:var(--berry);font:800 18px Tajawal;cursor:pointer;box-shadow:0 5px 16px rgba(91,43,55,.07)';const art=document.createElement('span');art.setAttribute('aria-hidden','true');art.style.cssText='display:grid;place-items:center;flex:0 0 76px;width:76px;height:76px;border-radius:23px;background:radial-gradient(circle at 35% 28%,#fffdf8,#f0dfcf);border:1px solid #d5b77e;box-shadow:inset 0 0 0 4px rgba(255,255,255,.55)';art.innerHTML=kind==='quran'?'<svg viewBox="0 0 88 88" width="62" height="62" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 24Q27 16 43 26V68Q27 58 12 66V24Z" fill="#7D3448" fill-opacity=".12" stroke="#79364A" stroke-width="2.4" stroke-linejoin="round"/><path d="M76 24Q60 16 45 26V68Q60 58 76 66V24Z" fill="#7D3448" fill-opacity=".12" stroke="#79364A" stroke-width="2.4" stroke-linejoin="round"/><path d="M44 26V69M19 31Q29 27 38 33M19 39Q29 35 38 41M19 47Q29 43 38 49M69 31Q59 27 50 33M69 39Q59 35 50 41M69 47Q59 43 50 49" stroke="#B18A4E" stroke-width="1.8" stroke-linecap="round"/><path d="M44 15l3.2 5.5 6.3 1.2-4.5 4.5 1 6.2-6-3-5.7 3 1-6.2-4.5-4.5 6.2-1.2L44 15Z" fill="#C19A58"/><path d="M9 72Q25 66 43 74Q62 66 79 72" stroke="#B18A4E" stroke-width="1.7" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 88 88" width="62" height="62" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M44 15C29 15 17 27 17 42C17 57 29 69 44 69C59 69 71 57 71 42C71 27 59 15 44 15Z" stroke="#79364A" stroke-width="2.4"/><g fill="#C19A58" stroke="#79364A" stroke-width="1.1"><circle cx="44" cy="17" r="4.2"/><circle cx="31" cy="20.5" r="4"/><circle cx="21.5" cy="30" r="4"/><circle cx="17" cy="43" r="4"/><circle cx="21.5" cy="56" r="4"/><circle cx="31" cy="65" r="4"/><circle cx="44" cy="69" r="4"/><circle cx="57" cy="65" r="4"/><circle cx="66.5" cy="56" r="4"/><circle cx="71" cy="43" r="4"/><circle cx="66.5" cy="30" r="4"/><circle cx="57" cy="20.5" r="4"/></g><path d="M44 73V79M39 79Q44 84 49 79M44 79L37 85M44 79L51 85" stroke="#79364A" stroke-width="2" stroke-linecap="round"/><path d="M44 32C40 37 35 40 35 46C35 51 39 55 44 55C49 55 53 51 53 46C53 40 48 37 44 32Z" fill="#B18A4E" fill-opacity=".18" stroke="#B18A4E" stroke-width="1.7"/><path d="M44 39V49M40 44H48" stroke="#79364A" stroke-width="1.5" stroke-linecap="round"/></svg>';const words=document.createElement('span');words.style.cssText='display:block;min-width:0;flex:1';const strong=document.createElement('strong');strong.textContent=label;strong.style.cssText='display:block;font-size:18px';const small=document.createElement('small');small.textContent=desc;small.style.cssText='display:block;margin-top:7px;font-weight:500;color:#755c58;line-height:1.7';words.append(strong,small);const arrow=document.createElement('span');arrow.textContent='‹';arrow.style.cssText='font-size:26px;color:#b18a4e';b.append(art,words,arrow);b.addEventListener('click',action);body.appendChild(b)};
   makeChoice('القرآن الكريم','صوت القرآن والمصحف المكتوب','quran',()=>faithCenter('quran'));
