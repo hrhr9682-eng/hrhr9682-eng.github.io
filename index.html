@@ -407,6 +407,8 @@ const qiblaBtn=document.createElement('button');qiblaBtn.className='btn';qiblaBt
 
 document.querySelector('.gift').onclick=()=>open('gifts');
 let parentCareActive=false,parentCarePage=null;
+ let dhikrSectionActive=false,dhikrSectionPage=null;
+ function dhikrSectionMenu(){dhikrSectionActive=true;dhikrSectionPage=null;body.onscroll=null;categoryActions('قسم الذِكر',[['الأذكار',()=>{dhikrSectionPage='azkar';faithCenter('hub')}],['المسبحة الإلكترونية',()=>tasbeehCenter()],['مواقيت الصلاة',()=>prayerCenter()],['اتجاه القبلة',()=>qiblaCenter()]]);document.getElementById('back').textContent='⌂ الرئيسية';}
  function parentCareMenu(){parentCareActive=true;parentCarePage=null;body.onscroll=null;categoryActions('قسم برّ الوالدين',[['رسائل للوالدين',()=>parentCareOpen('msg')],['مواقف مؤثرة',()=>parentCareOpen('story')],['أدعية للوالدين',()=>parentCareOpen('dua')],['أفكار للبرّ',()=>parentCareOpen('idea')],['هدايا وتوزيعات',()=>parentCareOpen('gift')],['براويز مميزة',()=>parentCareOpen('frame')]]);document.getElementById('back').textContent='⌂ الرئيسية';}
  function parentCareOpen(k){parentCareActive=true;parentCarePage=k;open(k);}
  function open(k){faithNavigationStack=[];faithCurrentView=null;const s=SECS.find(x=>x.k===k);pt.textContent=s.t;body.innerHTML='';
@@ -438,9 +440,7 @@ function categoryActions(title,actions){
  body.appendChild(wrap);panel.classList.add('on');body.scrollTop=0;
 }
 document.getElementById('barSectionBtn').addEventListener('click',parentCareMenu);
-document.getElementById('dhikrSectionBtn').addEventListener('click',()=>categoryActions('قسم الذِكر',[
- ['الأذكار',()=>faithCenter('hub')],['المسبحة الإلكترونية',()=>tasbeehCenter()],['مواقيت الصلاة',()=>prayerCenter()],['اتجاه القبلة',()=>qiblaCenter()]
-]));
+document.getElementById('dhikrSectionBtn').addEventListener('click',dhikrSectionMenu);
 document.getElementById('craftSectionBtn').addEventListener('click',()=>{
  pt.textContent='قسم غرزة';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.style.cssText='padding:20px 16px;background:linear-gradient(155deg,#fff9ed,#ffe8d8);border-color:#e9ad63';
@@ -478,7 +478,7 @@ document.getElementById('craftSectionBtn').addEventListener('click',()=>{
 
 
 function tasbeehCenter(){
- pt.textContent='المسبحة الإلكترونية';body.innerHTML='';
+ dhikrSectionActive=true;dhikrSectionPage='tasbeeh';pt.textContent='المسبحة الإلكترونية';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.textContent='اختر الذكر، والمس الزر الكبير مع كل مرة تردده فيها. سيُحفظ عدّ كل ذكر على هذا الجهاز.';body.appendChild(intro);
  const select=document.createElement('select');select.className='fld';select.setAttribute('aria-label','اختيار الذكر');
  ['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله','اللهم صلّ على محمد','سبحان الله وبحمده','سبحان الله العظيم','سبحان الله وبحمده سبحان الله العظيم','لا حول ولا قوة إلا بالله','حسبي الله ونعم الوكيل','لا إله إلا أنت سبحانك إني كنت من الظالمين','أستغفر الله العظيم وأتوب إليه','رب اغفر لي وتب علي إنك أنت التواب الرحيم','اللهم اغفر لي وارحمني واهدني وعافني وارزقني','يا حي يا قيوم برحمتك أستغيث','اللهم أعني على ذكرك وشكرك وحسن عبادتك','اللهم صلّ وسلم على نبينا محمد','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','سبحان الله والحمد لله ولا إله إلا الله والله أكبر','رضيت بالله رباً وبالإسلام ديناً وبمحمد ﷺ نبياً','اللهم إنك عفو تحب العفو فاعف عني'].forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;select.appendChild(o)});
@@ -505,7 +505,7 @@ document.getElementById('tasbeehBtn').addEventListener('click',tasbeehCenter);
 
 let qiblaUI=null,qiblaBearing=null,qiblaMapCoords=null;
 function qiblaCenter(){
- pt.textContent='اتجاه القبلة 🕋';
+ dhikrSectionActive=true;dhikrSectionPage='qibla';pt.textContent='اتجاه القبلة 🕋';
  if(!qiblaUI){
   const root=document.createElement('div');
   root.style.cssText='max-width:520px;margin:0 auto;padding:10px 4px;text-align:center';
@@ -541,7 +541,7 @@ function showQiblaResult(lat,lon,label){qiblaBearing=bearingToKaaba(lat,lon);qib
 async function getAppCurrentPosition(){if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){return await window.NativePrayerNotifications.getCurrentPosition()}if(!navigator.geolocation)throw new Error('تحديد الموقع غير مدعوم على هذا الجهاز.');return await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:25000,maximumAge:0}))}
 async function getQiblaLocation(){if(!qiblaUI||qiblaUI.locate.disabled)return;qiblaUI.locate.disabled=true;qiblaUI.status.textContent='جارٍ تحديد موقعك مرة واحدة…';try{const pos=await getAppCurrentPosition();showQiblaResult(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي')}catch(e){qiblaUI.status.textContent=e&&e.code===1?'لم يتم السماح بإذن الموقع. افتحي إعدادات أندرويد ← التطبيقات ← برّ الوالدين ← الأذونات ← الموقع، واسمحي أثناء الاستخدام.':(e&&e.message)||'تعذّر تحديد الموقع. فعّلي GPS وحاولي مجدداً.';qiblaUI.locate.disabled=false}}
 function prayerCenter(){
- pt.textContent='مواقيت الصلاة 🌙';body.innerHTML='';
+ dhikrSectionActive=true;dhikrSectionPage='prayer';pt.textContent='مواقيت الصلاة 🌙';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.textContent='تتوفر مواقيت الصلاة لمدينتك، ويمكن تحديث الموقع في أي وقت.';body.appendChild(intro);
  
  const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
@@ -1087,8 +1087,8 @@ function faithCenter(view='hub',restorePrevious=false){
 }
 document.getElementById('greetingsBtn').onclick=()=>greetings('morning');
 
-function goBack(){if(parentCareActive&&parentCarePage){parentCareMenu();return;}if(faithNavigationStack.length){const previous=faithNavigationStack.pop();faithCenter(previous,true);return;}shut()}
- function shut(){document.querySelectorAll('.share-overlay,.share-sheet-overlay').forEach(el=>el.remove());faithNavigationStack=[];faithCurrentView=null;parentCareActive=false;parentCarePage=null;body.onscroll=null;panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function goBack(){if(parentCareActive&&parentCarePage){parentCareMenu();return;}if(faithNavigationStack.length){const previous=faithNavigationStack.pop();faithCenter(previous,true);return;}if(dhikrSectionActive&&dhikrSectionPage){dhikrSectionMenu();return;}shut()}
+ function shut(){document.querySelectorAll('.share-overlay,.share-sheet-overlay').forEach(el=>el.remove());faithNavigationStack=[];faithCurrentView=null;parentCareActive=false;parentCarePage=null;dhikrSectionActive=false;dhikrSectionPage=null;body.onscroll=null;panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
  window.goBack=goBack;window.shut=shut;
 function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
