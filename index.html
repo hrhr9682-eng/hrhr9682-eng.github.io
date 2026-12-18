@@ -1004,10 +1004,18 @@ function faithCenter(view='hub'){
  function refreshAzkarDay(){const today=currentAzkarDate();if(today!==azkarToday){azkarToday=today;azkarCounts={};saveAzkarCounts();return true}return false}
  function saveAzkarCounts(){try{localStorage.setItem(AZKAR_COUNT_KEY,JSON.stringify({date:azkarToday,counts:azkarCounts}))}catch(e){}}
  function syncVisibleAzkarForNewDay(){if(!refreshAzkarDay())return;body.querySelectorAll('.azkar-card').forEach(card=>{const btn=card.querySelector('.azkar-primary');if(!btn)return;const target=Number(btn.dataset.azkarTarget)||1;const value=card.querySelector('.azkar-counter strong');const status=card.querySelector('.azkar-status');const minus=card.querySelector('.azkar-minus');btn.textContent='تسجيل الذكر';btn.disabled=false;btn.style.opacity='1';if(value){value.hidden=false;const parts=value.querySelectorAll('bdi');if(parts.length===2){parts[0].textContent='0';parts[1].textContent=String(target)}else value.textContent='0 / '+target}if(status){status.hidden=false;status.textContent='لم يتم بعد'}if(minus)minus.hidden=target===1;})}
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncVisibleAzkarForNewDay()});
- window.addEventListener('pageshow',syncVisibleAzkarForNewDay);
- function scheduleAzkarDayRefresh(){const now=new Date();const next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,1);setTimeout(()=>{syncVisibleAzkarForNewDay();scheduleAzkarDayRefresh()},Math.max(1000,next.getTime()-now.getTime()))}
- scheduleAzkarDayRefresh();
+ if(window.__birAzkarDailyResetTimer)clearInterval(window.__birAzkarDailyResetTimer);
+ if(window.__birAzkarVisibilitySync)document.removeEventListener('visibilitychange',window.__birAzkarVisibilitySync);
+ if(window.__birAzkarPageShowSync)window.removeEventListener('pageshow',window.__birAzkarPageShowSync);
+ if(window.__birAzkarFocusSync)window.removeEventListener('focus',window.__birAzkarFocusSync);
+ window.__birAzkarVisibilitySync=()=>{if(!document.hidden)syncVisibleAzkarForNewDay()};
+ window.__birAzkarPageShowSync=()=>syncVisibleAzkarForNewDay();
+ window.__birAzkarFocusSync=()=>syncVisibleAzkarForNewDay();
+ document.addEventListener('visibilitychange',window.__birAzkarVisibilitySync);
+ window.addEventListener('pageshow',window.__birAzkarPageShowSync);
+ window.addEventListener('focus',window.__birAzkarFocusSync);
+ window.__birAzkarDailyResetTimer=setInterval(syncVisibleAzkarForNewDay,15000);
+ syncVisibleAzkarForNewDay();
  function playDhikrTap(){
   if(localStorage.getItem('birTapSound')==='off')return;
   try{
