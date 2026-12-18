@@ -146,9 +146,9 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script src="adhkar-morning.js?v=20261218-2128"></script>
-<script src="adhkar-evening.js?v=20261218-2128"></script>
-<script src="adhkar-additional.js?v=20261218-2128"></script>
+<script src="adhkar-morning.js?v=20261218-2142"></script>
+<script src="adhkar-evening.js?v=20261218-2142"></script>
+<script src="adhkar-additional.js?v=20261218-2142"></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
@@ -1042,7 +1042,7 @@ function faithCenter(view='hub'){
   }
   const sourceLine=document.createElement('small');sourceLine.textContent='المصدر: '+(source||'النص الحالي محفوظ كما هو ضمن أذكار التطبيق.');sourceLine.style.cssText='display:block;margin:10px 0;color:var(--berry);font-size:12px;line-height:1.8';
   const small=document.createElement('small');small.textContent=String(count||'مرة واحدة');small.style.cssText='display:inline-block;color:var(--berry);font-weight:800;background:rgba(190,70,115,.10);padding:6px 10px;border-radius:12px';
-  const counter=document.createElement('div');counter.className='azkar-counter';counter.dir='rtl';counter.style.cssText='display:flex;position:relative;clear:both;direction:rtl;flex-direction:row-reverse;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:100%;min-height:0;margin-top:14px;box-sizing:border-box';
+  const counter=document.createElement('div');counter.className='azkar-counter';counter.dir='rtl';counter.style.cssText='display:flex;position:relative;clear:both;direction:rtl;flex-direction:row;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:100%;min-height:0;margin-top:14px;box-sizing:border-box';
   const value=document.createElement('strong');value.dir='ltr';value.style.cssText='min-width:76px;padding:9px 12px;border-radius:14px;background:rgba(190,70,115,.12);color:var(--berry);font-size:20px;direction:ltr;unicode-bidi:isolate;text-align:center;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:4px';const currentPart=document.createElement('bdi');currentPart.dir='ltr';currentPart.style.cssText='direction:ltr;unicode-bidi:isolate';const slashPart=document.createElement('span');slashPart.textContent='/';slashPart.dir='ltr';const targetPart=document.createElement('bdi');targetPart.dir='ltr';targetPart.style.cssText='direction:ltr;unicode-bidi:isolate';value.append(currentPart,slashPart,targetPart);
   const status=document.createElement('div');status.className='azkar-status';status.dir='rtl';status.style.cssText='display:block;direction:rtl;text-align:center;width:100%;font-size:14px;font-weight:800;color:var(--berry);min-height:22px;flex:0 0 100%';
   const makeCounterButton=(label,style,action,cls)=>{const button=document.createElement('button');button.type='button';if(cls)button.className=cls;button.textContent=label;button.style.cssText=style;button.addEventListener('click',action);return button};
@@ -1050,7 +1050,7 @@ function faithCenter(view='hub'){
   const minus=makeCounterButton('−','border:1px solid var(--gold);border-radius:50%;width:40px;height:40px;background:var(--card);color:var(--berry);font-size:20px;cursor:pointer',()=>{refreshAzkarDay();current=Math.min(target,Math.max(0,Number(azkarCounts[key])||0));if(current>0){current--;azkarCounts[key]=current;saveAzkarCounts();updateCounter()}},'azkar-minus');
   const reset=makeCounterButton('إعادة ضبط','border:1px solid var(--gold);border-radius:16px;padding:8px 12px;background:var(--card);color:var(--berry);font:700 14px Tajawal;cursor:pointer',()=>{refreshAzkarDay();current=0;azkarCounts[key]=0;saveAzkarCounts();updateCounter()},'azkar-reset');
   function updateCounter(){const completed=current>=target;value.hidden=target===1;currentPart.textContent=String(current);targetPart.textContent=String(target);if(value.firstChild!==currentPart)value.replaceChildren(currentPart,slashPart,targetPart);minus.hidden=target===1;reset.hidden=target===1;status.hidden=completed;status.textContent='لم يتم بعد';plus.textContent=completed?'تم الذكر':'تسجيل الذكر';plus.disabled=completed;plus.style.opacity=plus.disabled?'.75':'1'}
-  counter.append(minus,value,plus,reset,status);updateCounter();
+  counter.append(plus,value,minus,reset,status);updateCounter();
   details.append(p);if(meaning)details.append(meaning);details.append(sourceLine,small,counter);
   toggle.addEventListener('click',()=>{details.hidden=!details.hidden;arrow.textContent=details.hidden?'＋':'−'});
   c.append(toggle,details);body.appendChild(c);
