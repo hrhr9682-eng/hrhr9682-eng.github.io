@@ -436,7 +436,7 @@ document.getElementById('barSectionBtn').addEventListener('click',()=>categoryAc
  ['رسائل للوالدين',()=>open('msg')],['مواقف مؤثرة',()=>open('story')],['أدعية للوالدين',()=>open('dua')],['أفكار للبرّ',()=>open('idea')],['هدايا وتوزيعات',()=>open('gift')],['براويز مميزة',()=>open('frame')]
 ]));
 document.getElementById('dhikrSectionBtn').addEventListener('click',()=>categoryActions('قسم الذِكر',[
- ['القرآن والأذكار',()=>document.getElementById('faithBtn').click()],['المسبحة الإلكترونية',()=>tasbeehCenter()],['مواقيت الصلاة',()=>prayerCenter()],['اتجاه القبلة',()=>qiblaCenter()]
+ ['الأذكار',()=>faithCenter('azkar')],['المسبحة الإلكترونية',()=>tasbeehCenter()],['مواقيت الصلاة',()=>prayerCenter()],['اتجاه القبلة',()=>qiblaCenter()]
 ]));
 document.getElementById('craftSectionBtn').addEventListener('click',()=>{
  pt.textContent='قسم غرزة';body.innerHTML='';
