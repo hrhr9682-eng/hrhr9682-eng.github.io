@@ -145,9 +145,9 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script src="adhkar-morning.js?v=20261218-1927"></script>
-<script src="adhkar-evening.js?v=20261218-1927"></script>
-<script src="adhkar-additional.js?v=20261218-1927"></script>
+<script src="adhkar-morning.js?v=20261218-1935"></script>
+<script src="adhkar-evening.js?v=20261218-1935"></script>
+<script src="adhkar-additional.js?v=20261218-1935"></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
@@ -1008,6 +1008,8 @@ function faithCenter(view='hub'){
  function syncVisibleAzkarForNewDay(){if(!refreshAzkarDay())return;body.querySelectorAll('.azkar-card').forEach(card=>{const btn=card.querySelector('.azkar-primary');if(!btn)return;const key=btn.dataset.azkarKey;const target=Number(btn.dataset.azkarTarget)||1;const value=card.querySelector('.azkar-counter strong');const status=card.querySelector('.azkar-status');const minus=card.querySelector('.azkar-minus');const reset=card.querySelector('.azkar-reset');btn.textContent=target===1?'تسجيل الذكر':'＋ كرّرتُ الذكر';btn.disabled=false;btn.style.opacity='1';if(value){value.hidden=target===1;if(target>1){const parts=value.querySelectorAll('bdi');if(parts.length===2){parts[0].textContent='0';parts[1].textContent=String(target)}else value.textContent='0 / '+target}}if(status){status.hidden=target===1;status.textContent='بعد التكرار المس لتسجيله'}if(minus)minus.hidden=target===1;if(reset)reset.hidden=target===1})}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncVisibleAzkarForNewDay()});
  window.addEventListener('pageshow',syncVisibleAzkarForNewDay);
+ function scheduleAzkarDayRefresh(){const now=new Date();const next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,1);setTimeout(()=>{syncVisibleAzkarForNewDay();scheduleAzkarDayRefresh()},Math.max(1000,next.getTime()-now.getTime()))}
+ scheduleAzkarDayRefresh();
  function playDhikrTap(){
   if(localStorage.getItem('birTapSound')==='off')return;
   try{
