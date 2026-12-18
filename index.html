@@ -6,6 +6,18 @@
 <meta name="claude:search" content="برّ وذِكر وغرزة: تطبيق يجمع برّ الوالدين والقرآن الكريم والأذكار والمسبحة والقبلة ومواقيت الصلاة، مع مساحة للأعمال اليدوية والإبداع.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+window.__birInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',function(event){
+  event.preventDefault();
+  window.__birInstallPrompt=event;
+});
+window.addEventListener('appinstalled',function(){
+  window.__birInstallPrompt=null;
+  var button=document.getElementById('installAppBtn');
+  if(button)button.textContent='✓ التطبيق مثبّت';
+});
+</script>
 <meta name="theme-color" content="#8e0f4a">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1274,21 +1286,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 (function(){
   var installButton=document.getElementById('installAppBtn');
   var shareButton=document.getElementById('shareAppBtn');
-  var deferredInstallPrompt=null;
   if(!installButton||!shareButton)return;
-  window.addEventListener('beforeinstallprompt',function(event){
-    event.preventDefault();
-    deferredInstallPrompt=event;
-  });
-  window.addEventListener('appinstalled',function(){
-    deferredInstallPrompt=null;
-    installButton.textContent='✓ التطبيق مثبّت';
-  });
   installButton.addEventListener('click',async function(){
+    var deferredInstallPrompt=window.__birInstallPrompt;
     if(deferredInstallPrompt){
-      deferredInstallPrompt.prompt();
+      window.__birInstallPrompt=null;
+      await deferredInstallPrompt.prompt();
       var choice=await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt=null;
       if(choice&&choice.outcome==='accepted')installButton.textContent='✓ جارٍ تثبيت التطبيق';
       return;
     }
