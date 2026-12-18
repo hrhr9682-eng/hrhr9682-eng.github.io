@@ -530,7 +530,6 @@ function qiblaCenter(){
   const map=chip('فتح موقعي على خرائط Google 📍',()=>{if(!qiblaMapCoords){status.textContent='حدّد/حدّدي موقعك أولاً.';return}window.location.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(qiblaMapCoords.lat+','+qiblaMapCoords.lon)});
   root.append(degree,locate,status,map);
   qiblaUI={root,arrow,degree,status,locate,map};
-   root.insertBefore(dhikrSectionBackButton(),root.firstChild);
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('birQiblaResult')||'{}')}catch(e){return {}}})();
   if(Number.isFinite(saved.bearing)){
    qiblaBearing=saved.bearing;qiblaMapCoords=saved.lat!=null&&saved.lon!=null?{lat:saved.lat,lon:saved.lon}:null;
@@ -539,6 +538,7 @@ function qiblaCenter(){
    degree.textContent='بانتظار تحديد موقعك';
    status.textContent='المس «تحديد موقعي الحالي» لحساب اتجاه القبلة.';
   }
+  qiblaUI.root.appendChild(dhikrSectionBackButton());
  }
  body.innerHTML='';body.appendChild(qiblaUI.root);panel.classList.add('on');body.scrollTop=0;
  try{location.hash='qibla'}catch(e){}
@@ -714,10 +714,9 @@ function prayerCenter(){
   city.value='';country.value='';
   status.textContent='الموقع السابق محفوظ. المس «تحديد موقعي» لتحديث المواقيت، أو اكتب/اكتبي مدينة أخرى.';
  }else loadCity();
+ body.insertBefore(dhikrSectionBackButton(),body.firstChild);
 }
-  body.insertBefore(dhikrSectionBackButton(),body.firstChild);
- }
- function heartMessage(){
+function heartMessage(){
 pt.textContent='رسالة من القلب';body.innerHTML='';
 const intro=document.createElement('div');intro.className='item';intro.textContent='حدد الشخص ونوع الرسالة، ويمكن تعديلها قبل النسخ أو المشاركة.';body.appendChild(intro);
 const choices=document.createElement('div');choices.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0';
