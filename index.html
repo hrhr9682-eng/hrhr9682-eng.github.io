@@ -440,8 +440,9 @@ function categoryActions(title,actions){
 }
 document.getElementById('barSectionBtn').addEventListener('click',parentCareMenu);
 document.getElementById('dhikrSectionBtn').addEventListener('click',dhikrSectionMenu);
+let craftSectionPage='';
 function renderCraftSection(){
- pt.textContent='قسم غرزة';body.innerHTML='';
+ craftSectionPage='';document.getElementById('back').textContent='‹ رجوع';pt.textContent='قسم غرزة';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.style.cssText='padding:20px 16px;background:linear-gradient(155deg,#fff9ed,#ffe8d8);border-color:#e9ad63';
  intro.innerHTML='<div style="width:112px;height:112px;margin:0 auto 14px;border-radius:32px;background:linear-gradient(145deg,#ffe29a,#ff9b64);display:grid;place-items:center;box-shadow:0 5px 14px rgba(90,6,48,.14)"><svg viewBox="0 0 96 96" role="img" aria-label="إطار تطريز وخيط وإبرة" style="width:94px;height:94px"><circle cx="45" cy="53" r="29" fill="#ffd6a5" stroke="#a85f36" stroke-width="6"/><circle cx="45" cy="53" r="22" fill="#fff8e9" stroke="#e5a15e" stroke-width="2"/><path d="M29 58c9-17 23-17 32 0M29 47c9 17 23 17 32 0" fill="none" stroke="#e94f91" stroke-width="4" stroke-linecap="round"/><path d="m62 25 18-17 7 7-18 18" fill="#f8d46b" stroke="#8f5739" stroke-width="3" stroke-linejoin="round"/><path d="m62 25 8 8" stroke="#8f5739" stroke-width="3"/><path d="M80 15c7 7 8 14 2 20-4 4-9 5-14 4" fill="none" stroke="#168f83" stroke-width="3" stroke-linecap="round"/></svg></div><b style="display:block;color:#8e0f4a;font-size:22px">أعمالي وإبداعي</b><p style="margin:8px 0 0">قطع يدوية تُصنع بمحبة، من النفاش والتطريز إلى البراويز والهدايا والتوزيعات.</p>';
  body.appendChild(intro);
@@ -460,12 +461,12 @@ function renderCraftSection(){
  body.appendChild(features);panel.classList.add('on');body.scrollTop=0;
 }
 function showCraftFeature(title){
+ craftSectionPage=title;document.getElementById('back').textContent='‹ رجوع';
  body.innerHTML='';pt.textContent=title;
- const backBtn=document.createElement('button');backBtn.type='button';backBtn.className='chip';backBtn.textContent='‹ رجوع إلى قسم غرزة';backBtn.style.cssText='display:block;margin:4px auto 14px;min-height:44px';
- backBtn.addEventListener('click',renderCraftSection);body.appendChild(backBtn);
  panel.classList.add('on');body.scrollTop=0;
 }
 function showCraftContact(){
+ craftSectionPage='contact';document.getElementById('back').textContent='‹ رجوع';
  body.innerHTML='';pt.textContent='الطلب والتواصل';
  const link=document.createElement('a');link.href='https://www.facebook.com/noorlive123';link.target='_blank';link.rel='noopener noreferrer';link.className='next';link.textContent='التواصل عبر صفحة شام الكرامة';link.style.cssText='display:block;text-align:center;text-decoration:none';body.appendChild(link);
  panel.classList.add('on');body.scrollTop=0;
@@ -1084,7 +1085,7 @@ function faithCenter(view='hub',restorePrevious=false){
 }
 document.getElementById('greetingsBtn').onclick=()=>greetings('morning');
 
-function goBack(){if(parentCareActive&&parentCarePage){parentCareMenu();return;}if(faithNavigationStack.length){const previous=faithNavigationStack.pop();faithCenter(previous,true);return;}if(dhikrSectionActive&&dhikrSectionPage){dhikrSectionMenu();return;}shut()}
+function goBack(){if(typeof craftSectionPage!=='undefined'&&craftSectionPage){renderCraftSection();return;}if(parentCareActive&&parentCarePage){parentCareMenu();return;}if(faithNavigationStack.length){const previous=faithNavigationStack.pop();faithCenter(previous,true);return;}if(dhikrSectionActive&&dhikrSectionPage){dhikrSectionMenu();return;}shut()}
  function shut(){document.querySelectorAll('.share-overlay,.share-sheet-overlay').forEach(el=>el.remove());faithNavigationStack=[];faithCurrentView=null;parentCareActive=false;parentCarePage=null;dhikrSectionActive=false;dhikrSectionPage=null;body.onscroll=null;panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
  window.goBack=goBack;window.shut=shut;
 function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
