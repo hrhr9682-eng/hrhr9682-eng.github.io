@@ -1314,7 +1314,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
     var url=window.location.origin+window.location.pathname;
     try{
       if(navigator.share){
-        await navigator.share({title:'برّ وذِكر وغرزة',text:'افتحي تطبيق برّ وذِكر وغرزة',url:url});
+        await navigator.share({title:'برّ وذِكر وغرزة',text:'تطبيق برّ وذكر وغرزة',url:url});
       }else if(navigator.clipboard&&window.isSecureContext){
         await navigator.clipboard.writeText(url);
         alert('تم نسخ رابط التطبيق. يمكنك إرساله الآن.');
