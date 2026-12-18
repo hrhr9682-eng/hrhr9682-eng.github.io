@@ -827,7 +827,12 @@ const FAITH_DUAS=[
 'رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ.',
 'اللهم أعنّي على برّ والديّ، وأدخل السرور على قلبيهما، واحفظهما برحمتك.'
 ];
-function faithCenter(view='hub'){
+let faithNavigationStack=[];
+let faithCurrentView=null;
+function faithCenter(view='hub',restorePrevious=false){
+ if(!panel.classList.contains('on')){faithNavigationStack=[];faithCurrentView=null;}
+ if(!restorePrevious&&faithCurrentView&&view!==faithCurrentView)faithNavigationStack.push(faithCurrentView);
+ faithCurrentView=view;
  pt.textContent=view==='hub'?'القرآن الكريم والأذكار':view==='quran'?'القرآن الكريم':view.startsWith('azkar')?'الأذكار':'القرآن الكريم والأذكار';document.getElementById('back').textContent='⌂ الرئيسية';body.innerHTML='';
  let quranAudio=null;
  const heading=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='color:var(--berry);text-align:center;margin:18px 0 10px';body.appendChild(h)};
@@ -1069,9 +1074,9 @@ function faithCenter(view='hub'){
 document.getElementById('faithBtn').onclick=()=>faithCenter('hub');
 document.getElementById('greetingsBtn').onclick=()=>greetings('morning');
 
-function goBack(){shut()}
+function goBack(){if(faithNavigationStack.length){const previous=faithNavigationStack.pop();faithCenter(previous,true);return;}shut()}
 document.getElementById('back').onclick=shut;
-function shut(){panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function shut(){faithNavigationStack=[];faithCurrentView=null;panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
 document.getElementById('close').onclick=shut;
 function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
