@@ -145,9 +145,9 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script src="adhkar-morning.js?v=20261218-1915"></script>
-<script src="adhkar-evening.js?v=20261218-1915"></script>
-<script src="adhkar-additional.js?v=20261218-1915"></script>
+<script src="adhkar-morning.js?v=20261218-1927"></script>
+<script src="adhkar-evening.js?v=20261218-1927"></script>
+<script src="adhkar-additional.js?v=20261218-1927"></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
@@ -1005,6 +1005,9 @@ function faithCenter(view='hub'){
  function currentAzkarDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
  function refreshAzkarDay(){const today=currentAzkarDate();if(today!==azkarToday){azkarToday=today;azkarCounts={};saveAzkarCounts();return true}return false}
  function saveAzkarCounts(){try{localStorage.setItem(AZKAR_COUNT_KEY,JSON.stringify({date:azkarToday,counts:azkarCounts}))}catch(e){}}
+ function syncVisibleAzkarForNewDay(){if(!refreshAzkarDay())return;body.querySelectorAll('.azkar-card').forEach(card=>{const btn=card.querySelector('.azkar-counter button');if(!btn)return;const key=btn.dataset.azkarKey;if(!key)return;const target=Number(btn.dataset.azkarTarget)||1;const value=card.querySelector('.azkar-counter strong');const status=card.querySelector('.azkar-counter .azkar-status');const minus=card.querySelector('.azkar-counter .azkar-minus');const reset=card.querySelector('.azkar-counter .azkar-reset');btn.textContent=target===1?'تسجيل الذكر':'＋ كرّرتُ الذكر';btn.disabled=false;btn.style.opacity='1';if(value){value.hidden=target===1;if(target>1)value.replaceChildren(document.createTextNode('0 / '+target))}if(status){status.hidden=target===1;status.textContent='بعد التكرار المس لتسجيله'}if(minus)minus.hidden=target===1;if(reset)reset.hidden=target===1})}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncVisibleAzkarForNewDay()});
+ window.addEventListener('pageshow',syncVisibleAzkarForNewDay);
  function playDhikrTap(){
   if(localStorage.getItem('birTapSound')==='off')return;
   try{
@@ -1038,11 +1041,11 @@ function faithCenter(view='hub'){
   const small=document.createElement('small');small.textContent=String(count||'مرة واحدة');small.style.cssText='display:inline-block;color:var(--berry);font-weight:800;background:rgba(190,70,115,.10);padding:6px 10px;border-radius:12px';
   const counter=document.createElement('div');counter.className='azkar-counter';counter.style.cssText='display:flex;position:relative;clear:both;flex-direction:row;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:100%;min-height:0;margin-top:14px;box-sizing:border-box';
   const value=document.createElement('strong');value.dir='ltr';value.style.cssText='min-width:76px;padding:9px 12px;border-radius:14px;background:rgba(190,70,115,.12);color:var(--berry);font-size:20px;direction:ltr;unicode-bidi:isolate;text-align:center;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:4px';const currentPart=document.createElement('bdi');currentPart.dir='ltr';currentPart.style.cssText='direction:ltr;unicode-bidi:isolate';const slashPart=document.createElement('span');slashPart.textContent='/';slashPart.dir='ltr';const targetPart=document.createElement('bdi');targetPart.dir='ltr';targetPart.style.cssText='direction:ltr;unicode-bidi:isolate';value.append(currentPart,slashPart,targetPart);
-  const status=document.createElement('div');status.style.cssText='width:100%;font-size:14px;font-weight:800;color:var(--berry);min-height:22px';
-  const makeCounterButton=(label,style,action)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.style.cssText=style;button.addEventListener('click',action);return button};
-  const plus=makeCounterButton(target===1?'تسجيل الذكر':'＋ كرّرتُ الذكر','border:0;border-radius:18px;padding:10px 18px;background:var(--berry);color:white;font:800 16px Tajawal;cursor:pointer',()=>{if(refreshAzkarDay()){current=0;updateCounter()}if(current<target){playDhikrTap();current++;azkarCounts[key]=current;saveAzkarCounts();updateCounter()}});
-  const minus=makeCounterButton('−','border:1px solid var(--gold);border-radius:50%;width:40px;height:40px;background:var(--card);color:var(--berry);font-size:20px;cursor:pointer',()=>{if(refreshAzkarDay()){current=0;updateCounter();return}if(current>0){current--;azkarCounts[key]=current;saveAzkarCounts();updateCounter()}});
-  const reset=makeCounterButton('إعادة ضبط','border:1px solid var(--gold);border-radius:16px;padding:8px 12px;background:var(--card);color:var(--berry);font:700 14px Tajawal;cursor:pointer',()=>{refreshAzkarDay();current=0;azkarCounts[key]=0;saveAzkarCounts();updateCounter()});
+  const status=document.createElement('div');status.className='azkar-status';status.style.cssText='width:100%;font-size:14px;font-weight:800;color:var(--berry);min-height:22px';
+  const makeCounterButton=(label,style,action,cls)=>{const button=document.createElement('button');button.type='button';if(cls)button.className=cls;button.textContent=label;button.style.cssText=style;button.addEventListener('click',action);return button};
+  const plus=makeCounterButton(target===1?'تسجيل الذكر':'＋ كرّرتُ الذكر','border:0;border-radius:18px;padding:10px 18px;background:var(--berry);color:white;font:800 16px Tajawal;cursor:pointer',()=>{if(refreshAzkarDay()){current=0;azkarCounts={};}if(current<target){playDhikrTap();current++;azkarCounts[key]=current;saveAzkarCounts();updateCounter()}},'azkar-primary');plus.dataset.azkarKey=key;plus.dataset.azkarTarget=String(target);
+  const minus=makeCounterButton('−','border:1px solid var(--gold);border-radius:50%;width:40px;height:40px;background:var(--card);color:var(--berry);font-size:20px;cursor:pointer',()=>{if(refreshAzkarDay()){current=0;azkarCounts={};updateCounter();return}if(current>0){current--;azkarCounts[key]=current;saveAzkarCounts();updateCounter()}},'azkar-minus');
+  const reset=makeCounterButton('إعادة ضبط','border:1px solid var(--gold);border-radius:16px;padding:8px 12px;background:var(--card);color:var(--berry);font:700 14px Tajawal;cursor:pointer',()=>{refreshAzkarDay();current=0;azkarCounts[key]=0;saveAzkarCounts();updateCounter()},'azkar-reset');
   function updateCounter(){if(target===1){value.hidden=true;minus.hidden=true;reset.hidden=true;status.hidden=true;plus.textContent=current?'تم الذكر':'تسجيل الذكر';plus.disabled=current>=1}else{value.hidden=false;minus.hidden=false;reset.hidden=false;status.hidden=false;currentPart.textContent=String(current);targetPart.textContent=String(target);if(value.firstChild!==currentPart)value.replaceChildren(currentPart,slashPart,targetPart);plus.textContent='＋ كرّرتُ الذكر';plus.disabled=current>=target;status.textContent=current>=target?'✓ اكتمل الذكر، تقبّل الله منك':'بعد التكرار المس لتسجيله'}plus.style.opacity=plus.disabled?'.55':'1'}
   counter.append(minus,value,plus,reset,status);updateCounter();
   details.append(p);if(meaning)details.append(meaning);details.append(sourceLine,small,counter);
