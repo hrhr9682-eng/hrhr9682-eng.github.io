@@ -14,8 +14,9 @@ window.addEventListener('beforeinstallprompt',function(event){
 });
 window.addEventListener('appinstalled',function(){
   window.__birInstallPrompt=null;
+  try{localStorage.setItem('birAppWasInstalled','1')}catch(e){}
   var button=document.getElementById('installAppBtn');
-  if(button)button.textContent='✓ التطبيق مثبّت';
+  if(button){button.hidden=true;button.classList.add('is-installed');button.style.setProperty('display','none','important')}
 });
 </script>
 <meta name="theme-color" content="#8e0f4a">
@@ -1313,14 +1314,26 @@ addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
   var shareButton=document.getElementById('shareAppBtn');
   if(!installButton||!shareButton)return;
   var standaloneQuery=window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
+  var panel=document.getElementById('panel');
   function updateInstallButtonVisibility(){
-    var installed=!!(standaloneQuery.matches||window.navigator.standalone===true);
-    installButton.hidden=installed;
+    var wasInstalled=false;
+    try{wasInstalled=localStorage.getItem('birAppWasInstalled')==='1'}catch(e){}
+    var installed=!!(standaloneQuery.matches||window.navigator.standalone===true||wasInstalled);
+    var homeVisible=!!(panel&&!panel.classList.contains('on'));
+    var shouldShow=!installed&&homeVisible;
+    installButton.hidden=!shouldShow;
     installButton.classList.toggle('is-installed',installed);
-    if(installed)installButton.style.setProperty('display','none','important');
-    else installButton.style.removeProperty('display');
+    if(shouldShow)installButton.style.removeProperty('display');
+    else installButton.style.setProperty('display','none','important');
   }
   updateInstallButtonVisibility();
+  window.addEventListener('appinstalled',function(){
+    try{localStorage.setItem('birAppWasInstalled','1')}catch(e){}
+    updateInstallButtonVisibility();
+  });
+  if(panel&&window.MutationObserver){
+    new MutationObserver(updateInstallButtonVisibility).observe(panel,{attributes:true,attributeFilter:['class']});
+  }
   if(standaloneQuery.addEventListener)standaloneQuery.addEventListener('change',updateInstallButtonVisibility);
   else if(standaloneQuery.addListener)standaloneQuery.addListener(updateInstallButtonVisibility);
   window.addEventListener('pageshow',updateInstallButtonVisibility);
