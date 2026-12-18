@@ -406,8 +406,11 @@ const qiblaBtn=document.createElement('button');qiblaBtn.className='btn';qiblaBt
 
 
 document.querySelector('.gift').onclick=()=>open('gifts');
-function open(k){faithNavigationStack=[];faithCurrentView=null;if(k==='msg'){greetings('morning');try{location.hash=k}catch(e){};return;}const s=SECS.find(x=>x.k===k);pt.textContent=s.t;body.innerHTML='';
-if(k==='msg'){const greet=chip('☀ رسائل صباحية ومسائية 🌙',()=>greetings('morning'),true);greet.style.cssText+=';display:block;margin:0 auto 12px';body.appendChild(greet);}
+let parentCareActive=false,parentCarePage=null;
+ function parentCareMenu(){parentCareActive=true;parentCarePage=null;body.onscroll=null;categoryActions('قسم برّ الوالدين',[['رسائل للوالدين',()=>parentCareOpen('msg')],['مواقف مؤثرة',()=>parentCareOpen('story')],['أدعية للوالدين',()=>parentCareOpen('dua')],['أفكار للبرّ',()=>parentCareOpen('idea')],['هدايا وتوزيعات',()=>parentCareOpen('gift')],['براويز مميزة',()=>parentCareOpen('frame')]]);document.getElementById('back').textContent='⌂ الرئيسية';}
+ function parentCareOpen(k){parentCareActive=true;parentCarePage=k;open(k);}
+ function open(k){faithNavigationStack=[];faithCurrentView=null;const s=SECS.find(x=>x.k===k);pt.textContent=s.t;body.innerHTML='';
+
 const pers=(x,n)=>{let y=x.replace(/^يا أمي، /,'يا '+n+'، ').replace(/^أمي، /,n+'، ').replace(/يا أمي/,'يا '+n);return y===x?n+'، '+x:y};
 const box=document.createElement('div');
 if(k==='story'||k==='dua')box.className='story-list';
@@ -418,7 +421,7 @@ const fill=()=>{box.innerHTML='';if(k==='story'||k==='dua'){storyShown=0;addStor
 if(k==='msg'){const i=document.createElement('input');i.className='fld';i.maxLength=20;i.placeholder='اسم الوالد أو الوالدة لتخصيص الرسائل';i.value=getName();i.oninput=()=>{setName(i.value.trim());fill()};body.appendChild(i)}
 body.appendChild(box);fill();
 if(k==='story'||k==='dua'){body.onscroll=()=>{if(storyShown<s.l.length&&body.scrollTop+body.clientHeight>=body.scrollHeight-140)addStoryBatch()};}else{body.onscroll=null;}
-panel.classList.add('on');body.scrollTop=0;try{location.hash=k}catch(e){}}
+panel.classList.add('on');body.scrollTop=0;if(parentCareActive)document.getElementById('back').textContent='‹ رجوع';try{location.hash=k}catch(e){}}
 
 
 
@@ -434,9 +437,7 @@ function categoryActions(title,actions){
  actions.forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.style.cssText='min-height:54px;font-size:16px';b.textContent=label;b.addEventListener('click',fn);wrap.appendChild(b)});
  body.appendChild(wrap);panel.classList.add('on');body.scrollTop=0;
 }
-document.getElementById('barSectionBtn').addEventListener('click',()=>categoryActions('قسم برّ الوالدين',[
- ['رسائل للوالدين',()=>open('msg')],['مواقف مؤثرة',()=>open('story')],['أدعية للوالدين',()=>open('dua')],['أفكار للبرّ',()=>open('idea')],['هدايا وتوزيعات',()=>open('gift')],['براويز مميزة',()=>open('frame')]
-]));
+document.getElementById('barSectionBtn').addEventListener('click',parentCareMenu);
 document.getElementById('dhikrSectionBtn').addEventListener('click',()=>categoryActions('قسم الذِكر',[
  ['الأذكار',()=>faithCenter('hub')],['المسبحة الإلكترونية',()=>tasbeehCenter()],['مواقيت الصلاة',()=>prayerCenter()],['اتجاه القبلة',()=>qiblaCenter()]
 ]));
@@ -1086,8 +1087,9 @@ function faithCenter(view='hub',restorePrevious=false){
 }
 document.getElementById('greetingsBtn').onclick=()=>greetings('morning');
 
-function goBack(){if(faithNavigationStack.length){const previous=faithNavigationStack.pop();faithCenter(previous,true);return;}shut()}
- function shut(){document.querySelectorAll('.share-overlay,.share-sheet-overlay').forEach(el=>el.remove());faithNavigationStack=[];faithCurrentView=null;body.onscroll=null;panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function goBack(){if(parentCareActive&&parentCarePage){parentCareMenu();return;}if(faithNavigationStack.length){const previous=faithNavigationStack.pop();faithCenter(previous,true);return;}shut()}
+ function shut(){document.querySelectorAll('.share-overlay,.share-sheet-overlay').forEach(el=>el.remove());faithNavigationStack=[];faithCurrentView=null;parentCareActive=false;parentCarePage=null;body.onscroll=null;panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
+ window.goBack=goBack;window.shut=shut;
 function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 async function share(){const u='https://hrhr9682-eng.github.io/';const msg='تطبيق برّ وذِكر وغرزة — خيرٌ للروح وذِكرٌ للقلب وإبداعٌ باليدين 🌹\\n'+u;try{if(navigator.share){await navigator.share({title:'برّ وذِكر وغرزة',text:msg,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}const s=document.createElement('div');s.className='share-overlay';s.style.cssText='pointer-events:none;position:fixed;inset:0;z-index:10000;background:rgba(40,4,22,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;text-align:center;color:#fff';const p=document.createElement('p');p.textContent='اختر طريقة مشاركة التطبيق';p.style.cssText='font-weight:800;font-size:18px';const link=(label,href)=>{const a=document.createElement('a');a.className='chip big';a.textContent=label;a.href=href;a.target='_blank';a.rel='noopener';a.style.cssText='text-decoration:none;min-width:220px';return a};const copy=chip('نسخ رابط التطبيق',async()=>{await copyTxt(u);s.remove()},1);s.append(p,link('إرسال عبر واتساب','https://wa.me/?text='+encodeURIComponent(msg)),link('مشاركة على فيسبوك','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u)),copy,chip('إغلاق',()=>s.remove()));s.querySelectorAll('a,button').forEach(el=>el.style.pointerEvents='auto');document.body.appendChild(s)}
