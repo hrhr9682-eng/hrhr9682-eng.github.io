@@ -1,7 +1,7 @@
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
-const CACHE = 'bir-v5';
-const SHELL = ['./', './index.html', './cover.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './sabah-masa.webp'];
+const CACHE = 'bir-v1';
+const SHELL = ['./', './index.html', './cover.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
