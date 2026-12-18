@@ -120,6 +120,14 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
   margin:0!important;transform:none!important;
 }
 
+
+/* App install and share actions */
+.app-actions{display:flex;gap:10px;margin:14px 16px 8px;direction:rtl}
+.app-actions button{flex:1;min-width:0;min-height:54px;border:2px solid var(--gold);border-radius:16px;padding:10px 8px;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(90,6,48,.10)}
+#installAppBtn{background:var(--berry);color:#fff}
+#shareAppBtn{background:var(--card);color:var(--berry)}
+.app-actions button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(max-width:360px){.app-actions{gap:7px;margin-inline:12px}.app-actions button{font-size:15px}}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script src="adhkar-morning.js"></script>
@@ -138,6 +146,10 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#e8b84a"/><stop offset="1" stop-color="#b9821f"/></linearGradient><linearGradient id="pk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9fbd"/><stop offset="1" stop-color="#e0457b"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffc94d"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#e8452c"/></linearGradient></defs></svg>
 <div class="hero"><button class="fab" id="shareBtn" style="left:1.6%" aria-label="مشاركة"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.800l7.600-4.600M8.200 13.200l7.600 4.600"/></svg></button><button class="fab" id="setBtn" style="right:1.4%" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><img alt="برّ وذِكر وغرزة" src="./wajiha.webp?v=20261218"></div>
+<div class="app-actions" aria-label="تثبيت ومشاركة التطبيق">
+<button type="button" id="installAppBtn">⬇ تثبيت التطبيق</button>
+<button type="button" id="shareAppBtn">↗ مشاركة التطبيق</button>
+</div>
 <div style="text-align:center;padding:12px 12px 2px;color:var(--berry)"><div style="font-size:25px;font-weight:800">برّ وذِكر وغرزة</div><div style="font-size:14px;font-weight:700;margin-top:4px">خيرٌ للروح، وذِكرٌ للقلب، وإبداعٌ باليدين</div></div>
 <button class="tag" id="tagBtn" style="display:block;width:calc(100% - 32px);font-family:inherit;cursor:pointer">الوالدان… حكاية عمر وحب لا ينتهي</button><div style="text-align:center;font-size:15px;color:#8e0f4a;margin:10px 0 6px">بطاقات ورسائل وهدايا للوالدين بدقيقة</div>
 <nav class="category-nav" aria-label="الأقسام الرئيسية">
@@ -1258,6 +1270,56 @@ addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 <script src="./native-prayer.bundle.js"></script>
 <div style="background:#fff0f5;padding:14px;text-align:center;font-weight:bold;border-radius:12px;margin:12px">هل ترغب/ترغبين بإهداء أمك وأبيك شيئاً من القلب؟<br>نصمّم لك بروازاً أو تعليقة بأسمائهما، برسمة تعبيرية هادئة، بدون وجوه، تعبّر عن المحبة دون رسم الملامح.<br>كل غرزة فيها دعوة، وكل لون فيها حنية.<br>مصنوعة يدوياً بالنفاش، على مهل، لتصلكم محمّلة بالروح والمحبة.<br>للطلب، راسلنا عبر صفحتنا: <a href="https://www.facebook.com/noorlive123">شام الكرامة</a><div style="border-top:1px solid #d9a441;margin-top:12px;padding:10px 4px 2px;color:#7b3654;font-size:12px;font-weight:700;direction:rtl">© 2026 حسناء عبدالرحمن حاج قدور<br>جميع الحقوق محفوظة. يُمنع نسخ التطبيق أو إعادة نشره أو استغلاله تجارياً دون إذن خطي مسبق.</div></div><!-- republish-pages -->
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/OneSignalSDKWorker.js',{scope:'/'}).catch(function(){})})}</script>
+<script>
+(function(){
+  var installButton=document.getElementById('installAppBtn');
+  var shareButton=document.getElementById('shareAppBtn');
+  var deferredInstallPrompt=null;
+  if(!installButton||!shareButton)return;
+  window.addEventListener('beforeinstallprompt',function(event){
+    event.preventDefault();
+    deferredInstallPrompt=event;
+  });
+  window.addEventListener('appinstalled',function(){
+    deferredInstallPrompt=null;
+    installButton.textContent='✓ التطبيق مثبّت';
+  });
+  installButton.addEventListener('click',async function(){
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      var choice=await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt=null;
+      if(choice&&choice.outcome==='accepted')installButton.textContent='✓ جارٍ تثبيت التطبيق';
+      return;
+    }
+    if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone){
+      alert('التطبيق مثبت بالفعل على جهازك.');
+    }else{
+      alert('التثبيت المباشر غير متاح حالياً من هذا المتصفح. افتحي الرابط بمتصفح يدعم تثبيت تطبيقات الويب، وسيظهر طلب التثبيت عند استيفاء شروط التثبيت.');
+    }
+  });
+  shareButton.addEventListener('click',async function(){
+    var url=window.location.origin+window.location.pathname;
+    try{
+      if(navigator.share){
+        await navigator.share({title:'برّ وذِكر وغرزة',text:'افتحي تطبيق برّ وذِكر وغرزة',url:url});
+      }else if(navigator.clipboard&&window.isSecureContext){
+        await navigator.clipboard.writeText(url);
+        alert('تم نسخ رابط التطبيق. يمكنك إرساله الآن.');
+      }else{
+        var field=document.createElement('textarea');
+        field.value=url;field.setAttribute('readonly','');
+        field.style.position='fixed';field.style.opacity='0';
+        document.body.appendChild(field);field.select();
+        var copied=document.execCommand('copy');field.remove();
+        alert(copied?'تم نسخ رابط التطبيق. يمكنك إرساله الآن.':'رابط التطبيق: '+url);
+      }
+    }catch(error){
+      if(error&&error.name!=='AbortError')alert('رابط التطبيق: '+url);
+    }
+  });
+})();
+</script>
 </body></html>
 
 <!-- Parent-care content and notification test updates -->
