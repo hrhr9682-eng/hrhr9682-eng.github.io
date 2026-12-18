@@ -846,7 +846,7 @@ function faithCenter(view='hub'){
   makeChoice('الأذكار','تضم أذكار الصباح والمساء والاستيقاظ وقبل النوم وبعد الصلاة والأدعية اليومية','azkar',()=>faithCenter('azkar'));
   panel.classList.add('on');body.scrollTop=0;return;
  }
- if(view.startsWith('azkar-')){const b=chip('‹ رجوع إلى قائمة الأذكار',()=>faithCenter('azkar'));b.style.display='block';b.style.margin='4px auto 12px';body.appendChild(b)}else back();
+ if(view.startsWith('azkar-')){const b=chip('‹ رجوع إلى قسم الذِكر',()=>categoryActions('قسم الذِكر',[[ 'الأذكار',()=>faithCenter('hub')],['المسبحة الإلكترونية',()=>tasbeehCenter()],['مواقيت الصلاة',()=>prayerCenter()],['اتجاه القبلة',()=>qiblaCenter()]]));b.style.display='block';b.style.margin='4px auto 12px';body.appendChild(b)}else back();
  const player=(src,label)=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=label;p.style.margin='0 0 8px';const a=document.createElement('audio');a.controls=true;a.preload='none';a.style.cssText='width:100%';a.src=src;c.append(p,a);body.appendChild(c);return a};
  if(view==='quran'){
  heading('القرآن الكريم');
@@ -1096,7 +1096,7 @@ function goBack(){
  body.scrollTop=0;
  restoringPanel=false;
 }
-document.getElementById('back').onclick=goBack;
+document.getElementById('back').onclick=shut;
 function shut(){panel.classList.remove('on');panelHistory.length=0;try{history.replaceState(null,'',location.pathname)}catch(e){}}
 document.getElementById('close').onclick=shut;
 function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
