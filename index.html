@@ -1085,13 +1085,10 @@ function faithCenter(view='hub',restorePrevious=false){
  if(view==='quran'){const stop=chip('إيقاف الصوت',()=>{if(quranAudio)quranAudio.pause();toast('تم إيقاف الصوت')});stop.style.display='block';stop.style.margin='14px auto';body.appendChild(stop);}
  panel.classList.add('on');body.scrollTop=0;
 }
-document.getElementById('faithBtn').onclick=()=>faithCenter('hub');
 document.getElementById('greetingsBtn').onclick=()=>greetings('morning');
 
 function goBack(){if(faithNavigationStack.length){const previous=faithNavigationStack.pop();faithCenter(previous,true);return;}shut()}
-document.getElementById('back').onclick=shut;
  function shut(){document.querySelectorAll('.share-overlay,.share-sheet-overlay').forEach(el=>el.remove());faithNavigationStack=[];faithCurrentView=null;body.onscroll=null;panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
-document.getElementById('close').onclick=shut;
 function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 async function share(){const u='https://hrhr9682-eng.github.io/';const msg='تطبيق برّ وذِكر وغرزة — خيرٌ للروح وذِكرٌ للقلب وإبداعٌ باليدين 🌹\\n'+u;try{if(navigator.share){await navigator.share({title:'برّ وذِكر وغرزة',text:msg,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}const s=document.createElement('div');s.className='share-overlay';s.style.cssText='pointer-events:none;position:fixed;inset:0;z-index:10000;background:rgba(40,4,22,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;text-align:center;color:#fff';const p=document.createElement('p');p.textContent='اختر طريقة مشاركة التطبيق';p.style.cssText='font-weight:800;font-size:18px';const link=(label,href)=>{const a=document.createElement('a');a.className='chip big';a.textContent=label;a.href=href;a.target='_blank';a.rel='noopener';a.style.cssText='text-decoration:none;min-width:220px';return a};const copy=chip('نسخ رابط التطبيق',async()=>{await copyTxt(u);s.remove()},1);s.append(p,link('إرسال عبر واتساب','https://wa.me/?text='+encodeURIComponent(msg)),link('مشاركة على فيسبوك','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u)),copy,chip('إغلاق',()=>s.remove()));s.querySelectorAll('a,button').forEach(el=>el.style.pointerEvents='auto');document.body.appendChild(s)}
@@ -1293,10 +1290,38 @@ function getName(){if(NM!==null)return NM;return ''}
 function setName(v){NM=v;try{localStorage.setItem('birName',v)}catch(e){}st.name=v;tagText()}
 function tagText(){const n=getName();document.getElementById('tagBtn').innerHTML=(n?'أهلنا '+n:'الوالدان')+'… حكاية عمر وحب لا ينتهي'+(n?'':'<small style="display:block;font-weight:700;font-size:13px;opacity:.75;margin-top:4px">✎ إضافة اسم الوالدين</small>')}
 function nameFld(){const l=document.createElement('p');l.className='note';l.style.margin='0 0 6px';l.textContent='اسم الوالدين (يظهر في الواجهة والبطاقات)';const i=document.createElement('input');i.className='fld';i.maxLength=20;i.placeholder='مثال: أحمد وأمينة';i.value=getName();i.oninput=()=>setName(i.value.trim());body.append(l,i)}
-initHomePrayer();
 document.getElementById('tagBtn').onclick=settings;st.name=getName();tagText();
 document.getElementById('setBtn').onclick=settings;
-addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&typeof window.shut==='function')window.shut()});
+</script>
+<script>
+/* Independent home date/prayer initialization and panel exit controls.
+   These must still run if an unrelated feature script throws. */
+(function(){
+  function startHomePrayer(){
+    try{
+      if(typeof window.initHomePrayer==='function')window.initHomePrayer();
+      else console.error('Home prayer initializer is unavailable.');
+    }catch(error){console.error('Home prayer initialization failed:',error);}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startHomePrayer,{once:true});
+  else startHomePrayer();
+
+  function exitPanel(event){
+    if(event){event.preventDefault();event.stopPropagation();}
+    var panel=document.getElementById('panel');
+    if(panel)panel.classList.remove('on');
+    document.querySelectorAll('.share-overlay,.share-sheet-overlay').forEach(function(el){el.remove()});
+    var content=document.getElementById('pbody');
+    if(content)content.onscroll=null;
+    try{if(typeof window.shut==='function')window.shut();}
+    catch(error){if(panel)panel.classList.remove('on');}
+  }
+  ['back','close'].forEach(function(id){
+    var button=document.getElementById(id);
+    if(button)button.addEventListener('click',exitPanel);
+  });
+})();
 </script>
 <script src="./native-prayer.bundle.js"></script>
 <div style="background:#fff0f5;padding:14px;text-align:center;font-weight:bold;border-radius:12px;margin:12px">إهداء للأم والأب شيئاً من القلب؟<br>نصمّم لك بروازاً أو تعليقة بأسمائهما، برسمة تعبيرية هادئة، بدون وجوه، تعبّر عن المحبة دون رسم الملامح.<br>كل غرزة فيها دعوة، وكل لون فيها حنية.<br>مصنوعة يدوياً بالنفاش، على مهل، لتصلكم محمّلة بالروح والمحبة.<br>للطلب، راسلنا عبر صفحتنا: <a href="https://www.facebook.com/noorlive123">شام الكرامة</a><div style="border-top:1px solid #d9a441;margin-top:12px;padding:10px 4px 2px;color:#7b3654;font-size:12px;font-weight:700;direction:rtl">© 2026 حسناء عبدالرحمن حاج قدور<br>جميع الحقوق محفوظة. يُمنع نسخ التطبيق أو إعادة نشره أو استغلاله تجارياً دون إذن خطي مسبق.</div></div><!-- republish-pages -->
