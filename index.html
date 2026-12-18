@@ -360,6 +360,15 @@ async function schedulePrayerWindow(todayTimings){
  }
  return window.NativePrayerNotifications.scheduleDays(days,prefs);
 }
+function updateHomePrayerTimes(timings,placeText){
+ const times=document.getElementById('homePrayerTimes'),place=document.getElementById('homePrayerPlace');
+ if(!times||!timings)return;
+ const labels=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+ times.innerHTML='';
+ labels.forEach(([key,label])=>{const cell=document.createElement('div');cell.className='home-time';const name=document.createElement('span');name.textContent=label;const value=document.createElement('b');value.textContent=formatPrayerClock(timings[key]);cell.append(name,value);times.appendChild(cell)});
+ if(place&&placeText)place.textContent=placeText;
+ try{localStorage.setItem('birLastTimings',JSON.stringify({t:timings,p:placeText||'عمان، الأردن'}))}catch(e){}
+}
 function initHomePrayer(){
  const g=document.getElementById('homeGregorian'),h=document.getElementById('homeHijri'),times=document.getElementById('homePrayerTimes'),place=document.getElementById('homePrayerPlace'),openBtn=document.getElementById('homePrayerOpen');
  try{const now=new Date();g.textContent=new Intl.DateTimeFormat('ar-JO',{day:'numeric',month:'long',year:'numeric'}).format(now);const hp=new Intl.DateTimeFormat('ar-JO-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).formatToParts(now);const part=k=>hp.find(x=>x.type===k)?.value||'';h.textContent=part('day')+' '+part('month')+' '+part('year')}catch(e){g.textContent=new Date().toLocaleDateString('ar');h.textContent='غير متاح على هذا المتصفح'}
@@ -372,11 +381,10 @@ function initHomePrayer(){
  else url='https://api.aladhan.com/v1/timingsByCity/'+date+'?city='+encodeURIComponent(city)+'&country='+encodeURIComponent(country)+(country.toLowerCase()==='jordan'||country==='الأردن'?'&method=23':'');
  fetch(url).then(r=>{if(!r.ok)throw new Error();return r.json()}).then(data=>{
   if(data.code!==200||!data.data||!data.data.timings)throw new Error();
-  const labels=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
-  times.innerHTML='';
-  labels.forEach(([key,label])=>{const cell=document.createElement('div');cell.className='home-time';const name=document.createElement('span');name.textContent=label;const value=document.createElement('b');value.textContent=formatPrayerClock(data.data.timings[key]);cell.append(name,value);times.appendChild(cell)});
-  const arabicPlace=v=>({'Amman':'عمان','Jordan':'الأردن'}[String(v||'').trim()]||v);place.textContent='المواقيت حسب '+arabicPlace(saved.city||city)+'، '+arabicPlace(saved.country||country);
-  try{localStorage.setItem('birLastTimings',JSON.stringify({t:data.data.timings,p:place.textContent}))}catch(e){}
+  const arabicPlace=v=>({'Amman':'عمان','Jordan':'الأردن','موقعي الحالي':'موقعي الحالي'}[String(v||'').trim()]||v);
+  const placeLabel=arabicPlace(saved.city||city)+'، '+arabicPlace(saved.country||country);
+  updateHomePrayerTimes(data.data.timings,placeLabel);
+  window.__birCurrentPrayerTimings=data.data.timings;
   if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative())schedulePrayerWindow(data.data.timings).catch(()=>{});
  }).catch(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('birLastTimings')||'null')}catch(e){}
   if(c&&c.t){const L=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];times.innerHTML='';
@@ -602,7 +610,7 @@ function prayerCenter(){
     }else{
      alertStatus.textContent='تم إيقاف تنبيهات الصلاة.';
     }
-   }catch(error){master.checked=false;prayerChecks.forEach(([,cb])=>{cb.checked=false;cb.disabled=true});saveAlertPrefs();alertStatus.textContent=error.message||'تعذر تفعيل الإشعارات.'}
+   }catch(error){master.checked=false;prayerChecks.forEach(([,cb])=>{cb.checked=false;cb.disabled=true});prayerChecks.forEach(([,cb])=>{cb.checked=false;cb.disabled=true});saveAlertPrefs();alertStatus.textContent=error.message||'تعذر تفعيل الإشعارات.'}
    return;
   }
   if(master.checked){
@@ -645,6 +653,7 @@ function prayerCenter(){
   const timings=data&&data.data&&data.data.timings;
   if(!timings)throw new Error('لم تصل مواقيت الصلاة من المصدر.');
   window.__birCurrentPrayerTimings=timings;
+  updateHomePrayerTimes(timings,place||'عمان، الأردن');
   startPrayerAlerts(timings);
   try {
    const prefs=JSON.parse(localStorage.getItem('birPrayerAlerts')||'{}');
@@ -694,7 +703,6 @@ function prayerCenter(){
   city.value='';country.value='';
   status.textContent='الموقع السابق محفوظ. المس «تحديد موقعي» لتحديث المواقيت، أو أدخل مدينة أخرى.';
  }else loadCity();
- body.insertBefore(dhikrSectionBackButton(),body.firstChild);
 }
 function heartMessage(){
 pt.textContent='رسالة من القلب';body.innerHTML='';
@@ -1077,7 +1085,7 @@ document.getElementById('greetingsBtn').onclick=()=>greetings('morning');
 
 function goBack(){if(faithNavigationStack.length){const previous=faithNavigationStack.pop();faithCenter(previous,true);return;}shut()}
 document.getElementById('back').onclick=shut;
-function shut(){faithNavigationStack=[];faithCurrentView=null;panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
+ function shut(){document.querySelectorAll('.share-overlay,.share-sheet-overlay').forEach(el=>el.remove());faithNavigationStack=[];faithCurrentView=null;panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
 document.getElementById('close').onclick=shut;
 function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
