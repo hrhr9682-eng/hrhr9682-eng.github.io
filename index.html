@@ -441,6 +441,7 @@ function categoryActions(title,actions){
 document.getElementById('barSectionBtn').addEventListener('click',parentCareMenu);
 document.getElementById('dhikrSectionBtn').addEventListener('click',dhikrSectionMenu);
 let craftSectionPage='';
+let craftSectionActive=false;
 function switchCraftView(renderView){
  const wasOpen=panel.classList.contains('on');
  panel.classList.remove('on');
@@ -458,6 +459,7 @@ function switchCraftView(renderView){
  }
 }
 function renderCraftSection(){
+ craftSectionActive=true;
  switchCraftView(()=>{
  craftSectionPage='';document.getElementById('back').textContent='‹ رجوع';pt.textContent='قسم غرزة';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.style.cssText='padding:20px 16px;background:linear-gradient(155deg,#fff9ed,#ffe8d8);border-color:#e9ad63';
@@ -1105,8 +1107,18 @@ function faithCenter(view='hub',restorePrevious=false){
 }
 document.getElementById('greetingsBtn').onclick=()=>greetings('morning');
 
-function goBack(){if(typeof craftSectionPage!=='undefined'&&craftSectionPage){renderCraftSection();return;}if(parentCareActive&&parentCarePage){parentCareMenu();return;}if(faithNavigationStack.length){const previous=faithNavigationStack.pop();faithCenter(previous,true);return;}if(dhikrSectionActive&&dhikrSectionPage){dhikrSectionMenu();return;}shut()}
- function shut(){if(typeof craftSectionPage!=='undefined')craftSectionPage='';document.querySelectorAll('.share-overlay,.share-sheet-overlay').forEach(el=>el.remove());faithNavigationStack=[];faithCurrentView=null;parentCareActive=false;parentCarePage=null;dhikrSectionActive=false;dhikrSectionPage=null;body.onscroll=null;panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function closeCraftSection(){
+ panel.classList.remove('on');
+ panel.classList.add('craft-hidden');
+ craftSectionActive=false;
+ craftSectionPage='';
+ body.onscroll=null;
+ body.innerHTML='';
+ pt.textContent='';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.remove('craft-hidden')));
+}
+function goBack(){if(typeof craftSectionPage!=='undefined'&&craftSectionPage){renderCraftSection();return;}if(typeof craftSectionActive!=='undefined'&&craftSectionActive){closeCraftSection();return;}if(parentCareActive&&parentCarePage){parentCareMenu();return;}if(faithNavigationStack.length){const previous=faithNavigationStack.pop();faithCenter(previous,true);return;}if(dhikrSectionActive&&dhikrSectionPage){dhikrSectionMenu();return;}shut()}
+ function shut(){if(typeof craftSectionActive!=='undefined'&&craftSectionActive){closeCraftSection();try{history.replaceState(null,'',location.pathname)}catch(e){}return;}if(typeof craftSectionPage!=='undefined')craftSectionPage='';document.querySelectorAll('.share-overlay,.share-sheet-overlay').forEach(el=>el.remove());faithNavigationStack=[];faithCurrentView=null;parentCareActive=false;parentCarePage=null;dhikrSectionActive=false;dhikrSectionPage=null;body.onscroll=null;panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
  window.goBack=goBack;window.shut=shut;
 function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
