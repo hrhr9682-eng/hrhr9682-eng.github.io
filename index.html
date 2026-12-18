@@ -45,7 +45,7 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 .close{background:none;border:1.5px solid var(--gold);color:var(--gold);border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer}
 .body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:20px 16px}
 .item{background:var(--card);border:1.5px solid var(--gold);border-radius:20px;padding:20px;font-size:var(--fs,19px);line-height:1.9;text-align:center;color:var(--ink);margin-bottom:14px}
-.azkar-card{display:block!important;position:relative!important;float:none!important;clear:both!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;contain:none!important;transform:none!important;box-sizing:border-box!important}.azkar-card .azkar-details,.azkar-card .azkar-text,.azkar-card .azkar-counter{position:relative!important;float:none!important;clear:both!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;box-sizing:border-box!important}.azkar-card .azkar-text{display:block!important;line-height:2.25!important;margin:10px 0!important}.azkar-card .azkar-counter{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:12px!important;margin-top:14px!important}
+.azkar-card{display:block!important;position:relative!important;float:none!important;clear:both!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;contain:none!important;transform:none!important;box-sizing:border-box!important}.azkar-card .azkar-details,.azkar-card .azkar-text,.azkar-card .azkar-counter{position:relative!important;float:none!important;clear:both!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;box-sizing:border-box!important}.azkar-card .azkar-text{display:block!important;line-height:2.25!important;margin:10px 0!important}.azkar-card .azkar-counter{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:12px!important;margin-top:14px!important}.azkar-card .azkar-details[hidden]{display:none!important}.azkar-card{flow-root:initial;isolation:isolate}.azkar-card .azkar-details{display:block!important;clear:both!important;overflow-wrap:anywhere!important}.azkar-card .azkar-text{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important}
 .story-list{display:flex;flex-direction:column;align-items:stretch;gap:14px;width:100%;min-width:0}.story-card{display:block;position:relative;width:100%;min-width:0;margin:0;padding:18px;overflow:visible}.story-card-text{display:block;position:relative;width:100%;margin:0;white-space:normal;overflow-wrap:anywhere;line-height:1.95;text-align:right}.story-actions{display:flex;position:relative;inset:auto;width:100%;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0 0;padding:0;clear:both}.story-actions button{position:static;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:82px;margin:0;float:none;}
 .next{display:block;margin:6px auto;background:var(--berry);color:#fff;border:2px solid var(--gold);border-radius:26px;padding:10px 24px;font:700 16px 'Tajawal',sans-serif;cursor:pointer}
 .note{text-align:center;opacity:.8;font-size:14px;margin-top:10px}
@@ -139,15 +139,15 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 .app-actions button{flex:1;min-width:0;min-height:54px;border:2px solid var(--gold);border-radius:16px;padding:10px 8px;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(90,6,48,.10)}
 #installAppBtn{background:var(--berry);color:#fff}
 #shareAppBtn{background:var(--card);color:var(--berry)}
-#installAppBtn[hidden]{display:none!important}@media (display-mode:standalone){#installAppBtn{display:none!important}}
+#installAppBtn[hidden],#installAppBtn.is-installed{display:none!important}@media (display-mode:standalone), (display-mode:fullscreen), (display-mode:minimal-ui), (display-mode:window-controls-overlay){#installAppBtn{display:none!important}}
 .app-actions button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media(max-width:360px){.app-actions{gap:7px;margin-inline:12px}.app-actions button{font-size:15px}}
 
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script src="adhkar-morning.js?v=20261218-1935"></script>
-<script src="adhkar-evening.js?v=20261218-1935"></script>
-<script src="adhkar-additional.js?v=20261218-1935"></script>
+<script src="adhkar-morning.js?v=20261218-2045"></script>
+<script src="adhkar-evening.js?v=20261218-2045"></script>
+<script src="adhkar-additional.js?v=20261218-2045"></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
@@ -998,14 +998,14 @@ function faithCenter(view='hub'){
  const groupIndex=Number(view.slice(6));
  if(!Number.isInteger(groupIndex)||groupIndex<0||groupIndex>=AZKAR.length){faithCenter('azkar');return}
  heading(AZKAR[groupIndex].title);
- const AZKAR_COUNT_KEY='birAzkarDailyCountsV2';
+ const AZKAR_COUNT_KEY='birAzkarDailyCountsV3';
  let azkarToday=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
  let azkarStore={date:azkarToday,counts:{}};try{const saved=JSON.parse(localStorage.getItem(AZKAR_COUNT_KEY)||'null');if(saved&&saved.date===azkarToday&&saved.counts&&typeof saved.counts==='object')azkarStore=saved}catch(e){}
  let azkarCounts=azkarStore.counts;
  function currentAzkarDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
  function refreshAzkarDay(){const today=currentAzkarDate();if(today!==azkarToday){azkarToday=today;azkarCounts={};saveAzkarCounts();return true}return false}
  function saveAzkarCounts(){try{localStorage.setItem(AZKAR_COUNT_KEY,JSON.stringify({date:azkarToday,counts:azkarCounts}))}catch(e){}}
- function syncVisibleAzkarForNewDay(){if(!refreshAzkarDay())return;body.querySelectorAll('.azkar-card').forEach(card=>{const btn=card.querySelector('.azkar-primary');if(!btn)return;const key=btn.dataset.azkarKey;const target=Number(btn.dataset.azkarTarget)||1;const value=card.querySelector('.azkar-counter strong');const status=card.querySelector('.azkar-status');const minus=card.querySelector('.azkar-minus');const reset=card.querySelector('.azkar-reset');btn.textContent=target===1?'تسجيل الذكر':'＋ كرّرتُ الذكر';btn.disabled=false;btn.style.opacity='1';if(value){value.hidden=target===1;if(target>1){const parts=value.querySelectorAll('bdi');if(parts.length===2){parts[0].textContent='0';parts[1].textContent=String(target)}else value.textContent='0 / '+target}}if(status){status.hidden=target===1;status.textContent='بعد التكرار المس لتسجيله'}if(minus)minus.hidden=target===1;if(reset)reset.hidden=target===1})}
+ function syncVisibleAzkarForNewDay(){if(!refreshAzkarDay())return;body.querySelectorAll('.azkar-card').forEach(card=>{const btn=card.querySelector('.azkar-primary');if(!btn)return;const target=Number(btn.dataset.azkarTarget)||1;const value=card.querySelector('.azkar-counter strong');const status=card.querySelector('.azkar-status');const minus=card.querySelector('.azkar-minus');const reset=card.querySelector('.azkar-reset');btn.textContent='تسجيل الذكر';btn.disabled=false;btn.style.opacity='1';if(value){value.hidden=false;const parts=value.querySelectorAll('bdi');if(parts.length===2){parts[0].textContent='0';parts[1].textContent=String(target)}else value.textContent='0 / '+target}if(status){status.hidden=false;status.textContent='لم يتم بعد'}if(minus)minus.hidden=target===1;if(reset)reset.hidden=target===1})}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncVisibleAzkarForNewDay()});
  window.addEventListener('pageshow',syncVisibleAzkarForNewDay);
  function scheduleAzkarDayRefresh(){const now=new Date();const next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,1);setTimeout(()=>{syncVisibleAzkarForNewDay();scheduleAzkarDayRefresh()},Math.max(1000,next.getTime()-now.getTime()))}
@@ -1048,7 +1048,7 @@ function faithCenter(view='hub'){
   const plus=makeCounterButton(target===1?'تسجيل الذكر':'＋ كرّرتُ الذكر','border:0;border-radius:18px;padding:10px 18px;background:var(--berry);color:white;font:800 16px Tajawal;cursor:pointer',()=>{if(refreshAzkarDay()){current=0;azkarCounts={};}if(current<target){playDhikrTap();current++;azkarCounts[key]=current;saveAzkarCounts();updateCounter()}},'azkar-primary');plus.dataset.azkarKey=key;plus.dataset.azkarTarget=String(target);
   const minus=makeCounterButton('−','border:1px solid var(--gold);border-radius:50%;width:40px;height:40px;background:var(--card);color:var(--berry);font-size:20px;cursor:pointer',()=>{if(refreshAzkarDay()){current=0;azkarCounts={};updateCounter();return}if(current>0){current--;azkarCounts[key]=current;saveAzkarCounts();updateCounter()}},'azkar-minus');
   const reset=makeCounterButton('إعادة ضبط','border:1px solid var(--gold);border-radius:16px;padding:8px 12px;background:var(--card);color:var(--berry);font:700 14px Tajawal;cursor:pointer',()=>{refreshAzkarDay();current=0;azkarCounts[key]=0;saveAzkarCounts();updateCounter()},'azkar-reset');
-  function updateCounter(){if(target===1){value.hidden=true;minus.hidden=true;reset.hidden=true;status.hidden=true;plus.textContent=current?'تم الذكر':'تسجيل الذكر';plus.disabled=current>=1}else{value.hidden=false;minus.hidden=false;reset.hidden=false;status.hidden=false;currentPart.textContent=String(current);targetPart.textContent=String(target);if(value.firstChild!==currentPart)value.replaceChildren(currentPart,slashPart,targetPart);plus.textContent='＋ كرّرتُ الذكر';plus.disabled=current>=target;status.textContent=current>=target?'✓ اكتمل الذكر، تقبّل الله منك':'بعد التكرار المس لتسجيله'}plus.style.opacity=plus.disabled?'.55':'1'}
+  function updateCounter(){value.hidden=false;currentPart.textContent=String(current);targetPart.textContent=String(target);if(value.firstChild!==currentPart)value.replaceChildren(currentPart,slashPart,targetPart);minus.hidden=target===1;reset.hidden=target===1;status.hidden=false;status.textContent=current>=target?'تم الذكر':'لم يتم بعد';plus.textContent='تسجيل الذكر';plus.disabled=current>=target;plus.style.opacity=plus.disabled?'.55':'1'}
   counter.append(minus,value,plus,reset,status);updateCounter();
   details.append(p);if(meaning)details.append(meaning);details.append(sourceLine,small,counter);
   toggle.addEventListener('click',()=>{details.hidden=!details.hidden;arrow.textContent=details.hidden?'＋':'−'});
@@ -1307,14 +1307,20 @@ addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
   var installButton=document.getElementById('installAppBtn');
   var shareButton=document.getElementById('shareAppBtn');
   if(!installButton||!shareButton)return;
-  var standaloneQuery=window.matchMedia('(display-mode: standalone)');
+  var standaloneQuery=window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
   function updateInstallButtonVisibility(){
-    installButton.hidden=!!(standaloneQuery.matches||window.navigator.standalone===true);installButton.style.display=installButton.hidden?'none':'';
+    var installed=!!(standaloneQuery.matches||window.navigator.standalone===true);
+    installButton.hidden=installed;
+    installButton.classList.toggle('is-installed',installed);
+    if(installed)installButton.style.setProperty('display','none','important');
+    else installButton.style.removeProperty('display');
   }
   updateInstallButtonVisibility();
   if(standaloneQuery.addEventListener)standaloneQuery.addEventListener('change',updateInstallButtonVisibility);
   else if(standaloneQuery.addListener)standaloneQuery.addListener(updateInstallButtonVisibility);
   window.addEventListener('pageshow',updateInstallButtonVisibility);
+  window.addEventListener('focus',updateInstallButtonVisibility);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)updateInstallButtonVisibility()});
   installButton.addEventListener('click',async function(){
     var deferredInstallPrompt=window.__birInstallPrompt;
     if(deferredInstallPrompt){
