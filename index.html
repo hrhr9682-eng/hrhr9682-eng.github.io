@@ -666,7 +666,7 @@ function prayerCenter(){
   const date=data.data.date||{};
   const hijri=date.hijri;
   const dateLine=document.createElement('div');dateLine.className='item';dateLine.style.textAlign='center';
-  dateLine.textContent=place+(hijri&&hijri.date?' • '+hijri.date+' '+(hijri.month&&hijri.month.ar||'')+' '+(hijri.year||'هـ'):'');
+  const hijriDay=hijri&&hijri.date?String(hijri.date).split('-')[0]:'';const hijriMonth=hijri&&hijri.month&&hijri.month.ar||'';const hijriYear=hijri&&hijri.year||'';const placeArabic=String(place||'').replace(/Amman/g,'عمان').replace(/Jordan/g,'الأردن');dateLine.textContent=(hijriDay&&hijriMonth&&hijriYear?hijriDay+' '+hijriMonth+' '+hijriYear+'، ':'')+placeArabic;
   results.appendChild(dateLine);
   names.forEach(([key,label])=>{const card=document.createElement('div');card.className='item';card.style.cssText='display:flex;align-items:center;justify-content:space-between;margin:8px 0;padding:14px 18px';const n=document.createElement('b');n.textContent=label;n.style.color='var(--berry)';const t=document.createElement('strong');t.textContent=formatPrayerClock(timings[key]);t.style.cssText='font-size:20px;color:var(--deep);direction:ltr';card.append(n,t);results.appendChild(card)});
   const note=document.createElement('p');note.style.cssText='font-size:12px;text-align:center;line-height:1.8;color:var(--ink)';note.textContent='قد تختلف المواقيت دقائق قليلة عن تقويم المسجد أو الجهة الرسمية في منطقتك.';results.appendChild(note);
