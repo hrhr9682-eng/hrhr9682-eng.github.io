@@ -419,12 +419,23 @@ document.getElementById('craftSectionBtn').addEventListener('click',()=>{
   const card=document.createElement('button');card.type='button';card.style.cssText='appearance:none;width:100%;font:inherit;background:var(--card);border:1.5px solid #e9c47b;border-radius:16px;padding:12px 5px;text-align:center;min-width:0;box-shadow:0 3px 9px rgba(90,6,48,.07);cursor:pointer;color:inherit';
   card.innerHTML='<div style="width:38px;height:38px;margin:0 auto 7px;border-radius:12px;background:'+(index===0?'#fde5ef':index===1?'#def5e9':'#fff0cf')+';display:grid;place-items:center">'+svg+'</div><b style="font-size:12px;color:var(--berry)">'+label+'</b>';
   card.addEventListener('click',()=>{
-   pt.textContent=label;body.innerHTML='';
+   const previousContent=document.createDocumentFragment();
+   while(body.firstChild)previousContent.appendChild(body.firstChild);
+   panelHistory.push({content:previousContent,title:pt.textContent});
+   pt.textContent=label;
+   body.replaceChildren();
    if(label==='الطلب والتواصل'){
-    const contact=document.createElement('a');contact.className='next';contact.href='https://www.facebook.com/noorlive123';contact.target='_blank';contact.rel='noopener noreferrer';contact.textContent='التواصل عبر صفحة شام الكرامة';contact.style.cssText='display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;margin:18px auto';
+    const contact=document.createElement('a');
+    contact.className='next';
+    contact.href='https://www.facebook.com/noorlive123';
+    contact.target='_blank';
+    contact.rel='noopener noreferrer';
+    contact.textContent='التواصل عبر صفحة شام الكرامة';
+    contact.style.cssText='display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;margin:18px auto';
     body.appendChild(contact);
    }
    body.scrollTop=0;
+   panel.classList.add('on');
   });
   features.appendChild(card);
  });
