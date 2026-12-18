@@ -141,6 +141,9 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 #installAppBtn[hidden]{display:none!important}
 .app-actions button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media(max-width:360px){.app-actions{gap:7px;margin-inline:12px}.app-actions button{font-size:15px}}
+
+#appSplash{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;background:#fbe6e6}
+#appSplash img{display:block;width:100%;height:100%;object-fit:contain}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script src="adhkar-morning.js"></script>
@@ -157,6 +160,13 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 </script>
 </head>
 <body>
+<div id="appSplash" aria-label="شاشة الترحيب"><img src="./splash.webp" alt=""></div>
+<script>
+(function(){
+  var splash=document.getElementById('appSplash');
+  if(splash){window.setTimeout(function(){splash.remove();},2000);}
+})();
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#e8b84a"/><stop offset="1" stop-color="#b9821f"/></linearGradient><linearGradient id="pk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9fbd"/><stop offset="1" stop-color="#e0457b"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffc94d"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#e8452c"/></linearGradient></defs></svg>
 <div class="hero"><button class="fab" id="shareBtn" style="left:1.6%" aria-label="مشاركة"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.800l7.600-4.600M8.200 13.200l7.600 4.600"/></svg></button><button class="fab" id="setBtn" style="right:1.4%" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><img alt="برّ وذِكر وغرزة" src="./wajiha.webp?v=20261218"></div>
 <div class="app-actions" aria-label="تثبيت ومشاركة التطبيق">
