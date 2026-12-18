@@ -1017,7 +1017,7 @@ function faithCenter(view='hub'){
  const groupIndex=Number(view.slice(6));
  if(!Number.isInteger(groupIndex)||groupIndex<0||groupIndex>=AZKAR.length){faithCenter('azkar');return}
  heading(AZKAR[groupIndex].title);
- const AZKAR_COUNT_KEY='birAzkarDailyCountsV3';
+ const AZKAR_COUNT_KEY='birAzkarDailyCountsV4';
  let azkarToday=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
  let azkarStore={date:azkarToday,counts:{}};try{const saved=JSON.parse(localStorage.getItem(AZKAR_COUNT_KEY)||'null');if(saved&&saved.date===azkarToday&&saved.counts&&typeof saved.counts==='object')azkarStore=saved}catch(e){}
  let azkarCounts=azkarStore.counts;
