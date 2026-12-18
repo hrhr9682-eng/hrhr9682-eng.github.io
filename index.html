@@ -836,7 +836,7 @@ const FAITH_DUAS=[
 ];
 function faithCenter(view='azkar'){
  if(view==='hub')view='azkar';
- pt.textContent=view==='quran'?'القرآن الكريم':view.startsWith('azkar')?'أذكار':'الأذكار';body.innerHTML='';
+ pt.textContent=view==='quran'?'القرآن الكريم':view.startsWith('azkar')?'الأذكار':'القرآن الكريم والأذكار';document.getElementById('back').textContent='⌂ الرئيسية';body.innerHTML='';
  let quranAudio=null;
  const heading=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='color:var(--berry);text-align:center;margin:18px 0 10px';body.appendChild(h)};
  const back=()=>{const b=chip('‹ رجوع إلى الأذكار',()=>faithCenter('azkar'));b.style.display='block';b.style.margin='4px auto 12px';body.appendChild(b)};
@@ -1092,6 +1092,7 @@ function goBack(){
  restoringPanel=true;
  body.replaceChildren(previous.content);
  pt.textContent=previous.title;
+ document.getElementById('back').textContent=['الأذكار','أذكار','القرآن الكريم','القرآن الكريم والأذكار'].includes(previous.title)?'⌂ الرئيسية':'‹ رجوع';
  panel.classList.add('on');
  body.scrollTop=0;
  restoringPanel=false;
