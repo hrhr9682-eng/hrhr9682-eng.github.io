@@ -491,7 +491,7 @@ function tasbeehCenter(){
  const select=document.createElement('select');select.className='fld';select.setAttribute('aria-label','اختيار الذكر');
  ['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله','اللهم صلّ على محمد','سبحان الله وبحمده','سبحان الله العظيم','سبحان الله وبحمده سبحان الله العظيم','لا حول ولا قوة إلا بالله','حسبي الله ونعم الوكيل','لا إله إلا أنت سبحانك إني كنت من الظالمين','أستغفر الله العظيم وأتوب إليه','رب اغفر لي وتب علي إنك أنت التواب الرحيم','اللهم اغفر لي وارحمني واهدني وعافني وارزقني','يا حي يا قيوم برحمتك أستغيث','اللهم أعني على ذكرك وشكرك وحسن عبادتك','اللهم صلّ وسلم على نبينا محمد','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','سبحان الله والحمد لله ولا إله إلا الله والله أكبر','رضيت بالله رباً وبالإسلام ديناً وبمحمد ﷺ نبياً','اللهم إنك عفو تحب العفو فاعف عني'].forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;select.appendChild(o)});
  body.appendChild(select);
- const KEY='birTasbeehCounts';let counts={};try{counts=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ const KEY='birTasbeehCounts',DAY_KEY='birTasbeehDay';const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};let counts={};try{if(localStorage.getItem(DAY_KEY)!==today()){localStorage.setItem(KEY,'{}');localStorage.setItem(DAY_KEY,today())}counts=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
  const card=document.createElement('div');card.className='item';card.style.cssText='text-align:center;padding:24px 14px;margin-top:14px';
  const label=document.createElement('div');label.style.cssText='font-size:19px;font-weight:800;color:var(--berry);margin-bottom:12px';
  const value=document.createElement('div');value.style.cssText='font-size:64px;font-weight:800;color:var(--deep);direction:ltr;line-height:1.3;margin:12px 0 20px;font-variant-numeric:tabular-nums';
@@ -502,10 +502,10 @@ function tasbeehCenter(){
  const update=()=>{label.textContent=select.value;value.textContent=String(Number(counts[select.value])||0)};
  const tone=()=>{if(localStorage.getItem('birTapSound')==='off')return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=680;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.035,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.09);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.1);o.onended=()=>x.close().catch(()=>{})}catch(e){}};
  plus.addEventListener('click',()=>{counts[select.value]=(Number(counts[select.value])||0)+1;save();update();tone()});
- row.append(make('− إنقاص',()=>{if(Number(counts[select.value])>0){counts[select.value]--;save();update()}}),make('إعادة ضبط هذا الذكر',()=>{counts[select.value]=0;save();update()}));
+ row.append(make('− إنقاص',()=>{if(Number(counts[select.value])>0){counts[select.value]--;save();update()}}));
  card.append(label,value,plus,row);body.appendChild(card);
  select.addEventListener('change',update);update();
- const note=document.createElement('p');note.style.cssText='font-size:12px;text-align:center;line-height:1.8;color:var(--ink)';note.textContent='لكل ذكر عدّ مستقل. يمكنك إغلاق القسم والعودة لاحقاً لتجدي العدد محفوظاً.';body.appendChild(note);
+ const note=document.createElement('p');note.style.cssText='font-size:12px;text-align:center;line-height:1.8;color:var(--ink)';note.textContent='لكل ذكر عدّ مستقل، ويُصفّر العدّ تلقائياً مع بداية كل يوم. يمكنك إغلاق القسم والعودة لاحقاً لتجدي العدد محفوظاً خلال اليوم.';body.appendChild(note);
  body.insertBefore(dhikrSectionBackButton(),body.firstChild);
  panel.classList.add('on');body.scrollTop=0;try{location.hash='tasbeeh'}catch(e){}
 }
