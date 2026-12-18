@@ -427,12 +427,7 @@ panel.classList.add('on');body.scrollTop=0;try{location.hash=k}catch(e){}}
 
 
 function dhikrSectionBackButton(){
- const b=chip('‹ رجوع إلى قسم الذكر',()=>categoryActions('قسم الذِكر',[
-  ['الأذكار',()=>faithCenter('hub')],
-  ['المسبحة الإلكترونية',()=>tasbeehCenter()],
-  ['مواقيت الصلاة',()=>prayerCenter()],
-  ['اتجاه القبلة',()=>qiblaCenter()]
- ]));
+ const b=chip('‹ رجوع',()=>goBack());
  b.style.display='block';b.style.margin='4px auto 12px';
  return b;
 }
@@ -501,7 +496,7 @@ function tasbeehCenter(){
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(counts))}catch(e){}};
  const update=()=>{label.textContent=select.value;value.textContent=String(Number(counts[select.value])||0)};
  const tone=()=>{if(localStorage.getItem('birTapSound')==='off')return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=680;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.035,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.09);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.1);o.onended=()=>x.close().catch(()=>{})}catch(e){}};
- plus.addEventListener('click',()=>{counts[select.value]=(Number(counts[select.value])||0)+1;save();update();tone()});
+ plus.onclick=(event)=>{event.preventDefault();event.stopPropagation();const key=select.value;if(!key)return;counts[key]=(Number(counts[key])||0)+1;save();update();tone()};
  row.append(make('− إنقاص',()=>{if(Number(counts[select.value])>0){counts[select.value]--;save();update()}}));
  card.append(label,value,plus,row);body.appendChild(card);
  select.addEventListener('change',update);update();
@@ -852,7 +847,7 @@ function faithCenter(view='hub'){
  pt.textContent=view==='hub'?'القرآن الكريم والأذكار':view==='quran'?'القرآن الكريم':view.startsWith('azkar')?'الأذكار':'القرآن الكريم والأذكار';document.getElementById('back').textContent='⌂ الرئيسية';body.innerHTML='';
  let quranAudio=null;
  const heading=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='color:var(--berry);text-align:center;margin:18px 0 10px';body.appendChild(h)};
- const back=()=>{const b=chip('‹ رجوع إلى القرآن والأذكار',()=>faithCenter('hub'));b.style.display='block';b.style.margin='4px auto 12px';body.appendChild(b)};
+ const back=()=>{const b=chip('‹ رجوع',()=>goBack());b.style.display='block';b.style.margin='4px auto 12px';body.appendChild(b)};
  if(view==='hub'){
   
   const intro=document.createElement('p');intro.textContent='يمكن اختيار القسم المطلوب.';intro.style.cssText='text-align:center;line-height:1.8;margin:12px 0 18px';body.appendChild(intro);
@@ -862,7 +857,7 @@ function faithCenter(view='hub'){
   body.insertBefore(dhikrSectionBackButton(),body.firstChild);
    panel.classList.add('on');body.scrollTop=0;return;
  }
- if(view.startsWith('azkar-')){const b=chip('‹ رجوع إلى قسم الذِكر',()=>categoryActions('قسم الذِكر',[[ 'الأذكار',()=>faithCenter('hub')],['المسبحة الإلكترونية',()=>tasbeehCenter()],['مواقيت الصلاة',()=>prayerCenter()],['اتجاه القبلة',()=>qiblaCenter()]]));b.style.display='block';b.style.margin='4px auto 12px';body.appendChild(b)}else back();
+ if(view.startsWith('azkar-')){const b=chip('‹ رجوع',()=>goBack());b.style.display='block';b.style.margin='4px auto 12px';body.appendChild(b)}else back();
  const player=(src,label)=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=label;p.style.margin='0 0 8px';const a=document.createElement('audio');a.controls=true;a.preload='none';a.style.cssText='width:100%';a.src=src;c.append(p,a);body.appendChild(c);return a};
  if(view==='quran'){
  heading('القرآن الكريم');
@@ -1111,7 +1106,7 @@ function goBack(){
  body.scrollTop=0;
  restoringPanel=false;
 }
-document.getElementById('back').onclick=shut;
+document.getElementById('back').onclick=goBack;
 function shut(){panel.classList.remove('on');panelHistory.length=0;try{history.replaceState(null,'',location.pathname)}catch(e){}}
 document.getElementById('close').onclick=shut;
 function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
