@@ -414,16 +414,74 @@ document.getElementById('craftSectionBtn').addEventListener('click',()=>{
  intro.innerHTML='<div style="width:112px;height:112px;margin:0 auto 14px;border-radius:32px;background:linear-gradient(145deg,#ffe29a,#ff9b64);display:grid;place-items:center;box-shadow:0 5px 14px rgba(90,6,48,.14)"><svg viewBox="0 0 96 96" role="img" aria-label="إطار تطريز وخيط وإبرة" style="width:94px;height:94px"><circle cx="45" cy="53" r="29" fill="#ffd6a5" stroke="#a85f36" stroke-width="6"/><circle cx="45" cy="53" r="22" fill="#fff8e9" stroke="#e5a15e" stroke-width="2"/><path d="M29 58c9-17 23-17 32 0M29 47c9 17 23 17 32 0" fill="none" stroke="#e94f91" stroke-width="4" stroke-linecap="round"/><path d="m62 25 18-17 7 7-18 18" fill="#f8d46b" stroke="#8f5739" stroke-width="3" stroke-linejoin="round"/><path d="m62 25 8 8" stroke="#8f5739" stroke-width="3"/><path d="M80 15c7 7 8 14 2 20-4 4-9 5-14 4" fill="none" stroke="#168f83" stroke-width="3" stroke-linecap="round"/></svg></div><b style="display:block;color:#8e0f4a;font-size:22px">أعمالي وإبداعي</b><p style="margin:8px 0 0">قطع يدوية تُصنع بمحبة، من النفاش والتطريز إلى البراويز والهدايا والتوزيعات.</p>';
  body.appendChild(intro);
  const features=document.createElement('div');features.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0';
- const featureData=[['<svg viewBox="0 0 32 32" width="32" height="32" style="display:block;width:32px;height:32px;fill:#b65b83!important"><rect x="3" y="4" width="26" height="24" rx="4" fill="#f49ac1" stroke="#b65b83" stroke-width="2"/><circle cx="11" cy="11" r="3" fill="#e8ad45"/><path d="M5 24 12 16 17 21 21 16 27 23 27 26 5 26Z" fill="#b65b83"/></svg>','صور الأعمال'],['<svg viewBox="0 0 32 32" width="32" height="32" style="display:block;width:32px;height:32px;fill:#15947f!important"><path d="M7 3H21L27 9V29H7Z" fill="#7fd6bd" stroke="#15947f" stroke-width="2" stroke-linejoin="round"/><path d="M21 3V9H27" fill="#15947f"/><rect x="11" y="13" width="12" height="2.8" rx="1.4" fill="#15947f"/><rect x="11" y="18" width="12" height="2.8" rx="1.4" fill="#15947f"/><rect x="11" y="23" width="8" height="2.8" rx="1.4" fill="#15947f"/></svg>','تفاصيل القطع'],['<svg viewBox="0 0 32 32" width="32" height="32" style="display:block;width:32px;height:32px;fill:#d58a25!important"><path d="M5 10H27V28H5Z" fill="#f4bd4f" stroke="#d58a25" stroke-width="2" stroke-linejoin="round"/><path d="M3 10 7 4H25L29 10Z" fill="#f4bd4f" stroke="#d58a25" stroke-width="2" stroke-linejoin="round"/><path d="M13 10V28H19V10Z" fill="#d58a25"/><path d="M11 16H21V19H11Z" fill="#fff0cf"/></svg>','الطلب والتواصل']];
+ const featureData=[['<svg viewBox="0 0 32 32" width="32" height="32" style="display:block;width:32px;height:32px;fill:#b65b83!important"><rect x="3" y="4" width="26" height="24" rx="4" fill="#f49ac1" stroke="#b65b83" stroke-width="2"/><circle cx="11" cy="11" r="3" fill="#e8ad45"/><path d="M5 24 12 16 17 21 21 16 27 23 27 26 5 26Z" fill="#b65b83"/></svg>','صور الأعمال'],['<svg viewBox="0 0 32 32" width="32" height="32" style="display:block;width:32px;height:32px;fill:#15947f!important"><path d="M7 3H21L27 9V29H7Z" fill="#7fd6bd" stroke="#15947f" stroke-width="2" stroke-linejoin="round"/><path d="M21 3V9H27" fill="#15947f"/><rect x="11" y="13" width="12" height="2.8" rx="1.4" fill="#15947f"/><rect x="11" y="18" width="12" height="2.8" rx="1.4" fill="#15947f"/><rect x="11" y="23" width="8" height="2.8" rx="1.4" fill="#15947f"/></svg>','تفاصيل القطع'],['<svg viewBox="0 0 32 32" width="32" height="32" style="display:block;width:32px;height:32px;fill:#d58a25!important"><path d="M5 10H27V28H5Z" fill="#f4bd4f" stroke="#d58a25" stroke-width="2" stroke-linejoin="round"/><path d="M3 10 7 4H25L29 10Z" fill="#f4bd4f" stroke="#d58a25" stroke-width="2" stroke-linejoin="round"/><path d="M13 10V28H19V10Z" fill="#d58a25"/><path d="M11 16H21V19H11Z" fill="#fff0cf"/></svg>','الطلب والتواصل'],['⚙️','إدارة المعرض']];
+
+ const GKEY='birGalleryItems';
+ const loadItems=()=>{try{return JSON.parse(localStorage.getItem(GKEY))||[]}catch(e){return[]}};
+ const saveItems=a=>{try{localStorage.setItem(GKEY,JSON.stringify(a));return true}catch(e){return false}};
+ const renderItems=(withDesc)=>{
+  const items=loadItems();
+  if(!items.length){const d=document.createElement('div');d.className='item';d.textContent='لسا ما في قطع مضافة. من إدارة المعرض فيكي تضيفي أول قطعة.';body.appendChild(d);return}
+  items.forEach(it=>{
+   const d=document.createElement('div');d.className='item';
+   if(it.img){const im=document.createElement('img');im.src=it.img;im.alt=it.name||'';im.style.cssText='width:100%;border-radius:16px;display:block;margin-bottom:10px';d.appendChild(im)}
+   const b=document.createElement('b');b.textContent=it.name||'';b.style.cssText='color:#8e0f4a;font-size:20px';d.appendChild(b);
+   if(withDesc&&it.desc){const pp=document.createElement('p');pp.textContent=it.desc;pp.style.margin='8px 0 0';d.appendChild(pp)}
+   body.appendChild(d);
+  });
+ };
+ const openAdmin=()=>{
+  const prev=document.createDocumentFragment();while(body.firstChild)prev.appendChild(body.firstChild);
+  panelHistory.push({content:prev,title:pt.textContent});
+  pt.textContent='إدارة المعرض';body.replaceChildren();
+  const box=document.createElement('div');box.className='item';box.style.textAlign='right';
+  box.innerHTML='<b style="color:#8e0f4a;font-size:21px">إضافة قطعة جديدة</b>';
+  const name=document.createElement('input');name.className='fld';name.placeholder='اسم القطعة';name.style.marginTop='14px';
+  const desc=document.createElement('textarea');desc.className='fld';desc.rows=3;desc.placeholder='وصف القطعة';
+  const fileLabel=document.createElement('label');fileLabel.textContent='اختيار ملف الصورة';fileLabel.style.cssText='display:block;font-weight:800;color:#8e0f4a;margin:6px 0';
+  const file=document.createElement('input');file.type='file';file.accept='image/*';file.className='fld';
+  const preview=document.createElement('img');preview.style.cssText='width:100%;border-radius:16px;display:none;margin-bottom:10px';
+  let imgData='';
+  file.onchange=()=>{const f=file.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');const scale=Math.min(1,900/im.width);cv.width=im.width*scale;cv.height=im.height*scale;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);imgData=cv.toDataURL('image/jpeg',.82);preview.src=imgData;preview.style.display='block'};im.src=r.result};r.readAsDataURL(f)};
+  const add=document.createElement('button');add.type='button';add.className='next';add.textContent='إضافة القطعة للمعرض';add.style.cssText='width:100%;margin:8px auto';
+  const msg=document.createElement('p');msg.style.cssText='text-align:center;font-weight:800;color:#8e0f4a';
+  add.onclick=()=>{
+   if(!name.value.trim()){msg.textContent='اكتبي اسم القطعة أولاً';return}
+   if(!imgData){msg.textContent='اختاري صورة القطعة أولاً';return}
+   const items=loadItems();items.unshift({name:name.value.trim(),desc:desc.value.trim(),img:imgData});
+   if(!saveItems(items)){msg.textContent='الصورة كبيرة، جرّبي صورة أصغر';return}
+   name.value='';desc.value='';file.value='';imgData='';preview.style.display='none';
+   msg.textContent='تمت إضافة القطعة ✓';renderAdminList();
+  };
+  box.append(name,desc,fileLabel,file,preview,add,msg);body.appendChild(box);
+  const list=document.createElement('div');body.appendChild(list);
+  function renderAdminList(){
+   list.replaceChildren();
+   loadItems().forEach((it,idx)=>{
+    const d=document.createElement('div');d.className='item';
+    if(it.img){const im=document.createElement('img');im.src=it.img;im.style.cssText='width:100%;border-radius:14px;display:block;margin-bottom:8px';d.appendChild(im)}
+    const b=document.createElement('b');b.textContent=it.name;d.appendChild(b);
+    if(it.desc){const pp=document.createElement('p');pp.textContent=it.desc;d.appendChild(pp)}
+    const del=document.createElement('button');del.type='button';del.className='next';del.textContent='حذف هالقطعة';
+    del.onclick=()=>{const a=loadItems();a.splice(idx,1);saveItems(a);renderAdminList()};
+    d.appendChild(del);list.appendChild(d);
+   });
+  }
+  renderAdminList();
+  body.scrollTop=0;panel.classList.add('on');
+ };
  featureData.forEach(([svg,label],index)=>{
   const card=document.createElement('button');card.type='button';card.style.cssText='appearance:none;width:100%;font:inherit;background:var(--card);border:1.5px solid #e9c47b;border-radius:16px;padding:12px 5px;text-align:center;min-width:0;box-shadow:0 3px 9px rgba(90,6,48,.07);cursor:pointer;color:inherit';
   card.innerHTML='<div style="width:38px;height:38px;margin:0 auto 7px;border-radius:12px;background:'+(index===0?'#fbd0e2':index===1?'#c2efe0':'#ffe3a3')+';display:grid;place-items:center">'+svg+'</div><b style="font-size:12px;color:var(--berry)">'+label+'</b>';
   card.addEventListener('click',()=>{
+   if(label==='إدارة المعرض'){openAdmin();return}
    const previousContent=document.createDocumentFragment();
    while(body.firstChild)previousContent.appendChild(body.firstChild);
    panelHistory.push({content:previousContent,title:pt.textContent});
    pt.textContent=label;
    body.replaceChildren();
+   if(label==='صور الأعمال')renderItems(false);
+   if(label==='تفاصيل القطع')renderItems(true);
    if(label==='الطلب والتواصل'){
     const contact=document.createElement('a');
     contact.className='next';
