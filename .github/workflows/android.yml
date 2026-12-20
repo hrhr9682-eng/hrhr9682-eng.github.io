@@ -1,0 +1,14 @@
+name: Android
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build Android package
+        run: |
+          cat > payload.json <<'JSON'
+          {"packageId":"io.github.hrhr9682eng.bir","name":"برّ وذِكر وغرزة","launcherName":"برّ وذكر وغرزة","display":"standalone","themeColor":"#8E0F4A","navigationColor":"#8E0F4A","navigationColorDark":"#5A0630","navigationDividerColor":"#8E0F4A","navigationDividerColorDark":"#5A0630","backgroundColor":"#FBE6E6","startUrl":"/","iconUrl":"https://hrhr9682-eng.github.io/icon-512.png","maskableIconUrl":"https://hrhr9682-eng.github.io/icon-512.png","monochromeIconUrl":null,"splashScreenFadeOutDuration":300,"signingMode":"new","signing":{"file":null,"alias":"bir","fullName":"Hasnaa","organization":"Sham Al Karama","organizationalUnit":"App","countryCode":"JO","keyPassword":"Bir2026Sham","storePassword":"Bir2026Sham"},"appVersion":"1.0.0.0","appVersionCode":1,"host":"hrhr9682-eng.github.io","webManifestUrl":"https://hrhr9682
