@@ -281,7 +281,7 @@ function runPrayerAlertCheck(){
   if(time!==hh+':'+mm)return;
   const stamp=today+'-'+key;let sent=[];try{sent=JSON.parse(localStorage.getItem('birPrayerAlertsSent')||'[]')}catch(e){}
   if(sent.includes(stamp))return;
-  try{new Notification('حان الآن وقت صلاة '+label,{body:'تقبّل الله طاعتكم 🌙',silent:true,tag:stamp});sent.push(stamp);localStorage.setItem('birPrayerAlertsSent',JSON.stringify(sent.slice(-30)))}catch(e){}
+  try{new Notification('حان الآن وقت صلاة '+label,{body:'تقبّل الله طاعتكم 🌙',tag:stamp});sent.push(stamp);localStorage.setItem('birPrayerAlertsSent',JSON.stringify(sent.slice(-30)))}catch(e){}
  });
 }
 function startPrayerAlerts(timings){
@@ -603,7 +603,7 @@ function prayerCenter(){
    }catch(error){alertStatus.textContent=error.message||'تعذّر تجهيز التنبيه التجريبي.'}
    finally{testSound.disabled=false}
   });
-  testSound.style.marginTop='8px';alertBox.appendChild(testSound);
+  testSound.style.marginTop='8px';/*test removed*/
  function saveAlertPrefs(skipNativeSchedule=false){
   const p={enabled:master.checked,soundChoice:soundChoice.value};prayerChecks.forEach(([k,cb])=>p[k]=cb.checked);
   localStorage.setItem('birPrayerAlerts',JSON.stringify(p));
