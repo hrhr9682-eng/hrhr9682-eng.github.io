@@ -120,6 +120,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
   margin:0!important;transform:none!important;
 }
 
+.grid>*:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 7px)}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script src="https://hrhr9682-eng.github.io/adhkar-morning.js"></script>
@@ -1184,7 +1185,7 @@ function legalInfo(){
  panel.classList.add('on');body.scrollTop=0;
 }
 const APP_LANG_KEY='birAppLanguage';
-const APP_TRANSLATIONS={
+const APP_TRANSLATIONS={'لمن نحب ❤️':'For Those We Love ❤️','لمن نحب':'For Those We Love','✎ إضافة اسم الوالدين':'✎ Add Parents’ Names','برّ وذِكر وغرزة':'Birr, Dhikr & Ghurza','بر وذكر وغرزة':'Birr, Dhikr & Ghurza',
 'برّ الوالدين':'Kindness to Parents','الذِكر':'Remembrance','ذِكر':'Remembrance','غرزة':'Ghazah Crafts',
 'القرآن الكريم والأذكار':'The Holy Quran & Adhkar','القرآن الكريم':'The Holy Quran','المصحف المكتوب':'Written Quran',
 'الإعدادات':'Settings','مشاركة':'Share','إغلاق':'Close','قسم برّ الوالدين':'Kindness to Parents','قسم الذِكر':'Remembrance Section','قسم غرزة':'Ghazah Crafts',
