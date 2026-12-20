@@ -884,13 +884,12 @@ function faithCenter(view='hub'){
   makeChoice('أذكار الصباح والمساء','الأذكار مع العدّاد والتقدم','azkar',()=>faithCenter('azkar'));
   panel.classList.add('on');body.scrollTop=0;return;
  }
- back();
+ if(view!=='quran')back();
  const player=(src,label)=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=label;p.style.margin='0 0 8px';const a=document.createElement('audio');a.controls=true;a.preload='none';a.style.cssText='width:100%';a.src=src;c.append(p,a);body.appendChild(c);return a};
  if(view==='quran'){
- heading('القرآن الكريم');
  const sel=document.createElement('select');sel.className='fld';sel.setAttribute('aria-label','اختيار السورة');
  SURAHS.forEach((n,i)=>{const o=document.createElement('option');o.value=String(i+1);o.textContent=(i+1)+' - سورة '+n;sel.appendChild(o)});
- sel.value='1';body.appendChild(sel);
+ sel.value='1';sel.style.display='none';body.appendChild(sel);
  const reciterSel=document.createElement('select');reciterSel.className='fld';reciterSel.setAttribute('aria-label','اختيار القارئ');
  const wantedReciters=[
   {key:'maher',name:'ماهر المعيقلي',terms:['ماهر المعيقلي','Maher Al Muaiqly','Maher Al-Muaiqly']},
@@ -997,7 +996,7 @@ function faithCenter(view='hub'){
   readerStatus.textContent='رجعناكِ إلى العلامة المحفوظة: صفحة '+mark.page+'، سورة '+SURAHS[mark.surah-1]+'، الآية '+mark.ayah+'.';
  });
 
- surahPick.addEventListener('change',async()=>{if(!quranRows)await loadQuranText();if(!quranRows)return;ayahPick.value='1';updateAyahOptions();ayahPick.value='1';renderAyah()});
+ surahPick.addEventListener('change',async()=>{sel.value=surahPick.value;setQuranTrack();if(!quranRows)await loadQuranText();if(!quranRows)return;ayahPick.value='1';updateAyahOptions();ayahPick.value='1';renderAyah()});
  ayahPick.addEventListener('change',renderAyah);
  nightBtn.addEventListener('click',()=>{nightMode=!nightMode;try{localStorage.setItem(QURAN_NIGHT_KEY,nightMode?'on':'off')}catch(e){}setReaderTheme();if(quranRows)renderAyah()});
  smaller.addEventListener('click',()=>{fontSize=Math.max(19,fontSize-2);setReaderTheme()});
@@ -1005,7 +1004,7 @@ function faithCenter(view='hub'){
  resume.addEventListener('click',()=>{if(!quranRows){loadQuranText().then(()=>{});return}surahPick.value=String(savedAyah.surah||1);updateAyahOptions();ayahPick.value=String(savedAyah.ayah||1);renderAyah();readerStatus.textContent='عدنا إلى آخر موضع قراءة محفوظ.'});
  setReaderTheme();loadQuranText();
  const setQuranTrack=()=>{audio.pause();audio.src=(reciterServers[currentReciter]||reciterServers.husary)+String(sel.value).padStart(3,'0')+'.mp3';audio.load();const label=audio.parentElement.querySelector('p');if(label)label.textContent='القارئ: '+(wantedReciters.find(r=>r.key===currentReciter)||wantedReciters[4]).name};
- sel.onchange=()=>{setQuranTrack();toast('تم اختيار سورة '+SURAHS[Number(sel.value)-1])};
+ sel.value=surahPick.value;setQuranTrack();sel.onchange=()=>{setQuranTrack();toast('تم اختيار سورة '+SURAHS[Number(sel.value)-1])};
  reciterSel.onchange=()=>{currentReciter=reciterSel.value;try{localStorage.setItem('birQuranReciter',currentReciter)}catch(e){}setQuranTrack();toast('تم اختيار القارئ '+reciterSel.options[reciterSel.selectedIndex].text)};
  let recitersLoaded=false;
  const loadReciterServers=()=>{
