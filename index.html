@@ -912,10 +912,10 @@ function faithCenter(view='hub'){
  const QURAN_PAGE_BOOKMARK_KEY='birQuranPageBookmark';
  let savedPageBookmark=null;try{savedPageBookmark=JSON.parse(localStorage.getItem(QURAN_PAGE_BOOKMARK_KEY))||null}catch(e){}
 
- const reader=document.createElement('section');reader.className='item';reader.style.cssText='margin:14px 0;padding:14px;border:1px solid var(--gold);border-radius:18px';
+ const reader=document.createElement('section');reader.className='item';reader.style.cssText='margin:14px 0;padding:6px 2px;border:0;background:transparent';
  const readerTitle=document.createElement('h3');readerTitle.textContent='المصحف المكتوب';readerTitle.style.cssText='text-align:center;color:var(--berry);margin:4px 0 12px';
  const readerIntro=document.createElement('p');readerIntro.textContent='المصحف العثماني محفوظ داخل التطبيق؛ يمكنك القراءة دون إنترنت مع حفظ موضع التوقف. النص من مشروع Tanzil.';readerIntro.style.cssText='text-align:center;line-height:1.8;margin:0 0 12px';
- const quranCredit=document.createElement('p');quranCredit.style.cssText='text-align:center;font-size:12px;line-height:1.8;margin:0 0 12px';
+ const quranCredit=document.createElement('p');quranCredit.style.cssText='text-align:center;font-size:11px;line-height:1.7;margin:10px 0 0;opacity:.75';
  quranCredit.appendChild(document.createTextNode('نص القرآن: مشروع تنزيل Tanzil — يُعرض دون تغيير وفق شروط الترخيص.'));
  const quranCreditLink=document.createElement('a');quranCreditLink.href='https://tanzil.net';quranCreditLink.target='_blank';quranCreditLink.rel='noopener noreferrer';quranCreditLink.textContent='tanzil.net';quranCreditLink.style.cssText='display:block;color:var(--berry);text-decoration:underline;font-weight:700';
  quranCredit.appendChild(quranCreditLink);
@@ -936,8 +936,8 @@ function faithCenter(view='hub'){
  const ayahArea=document.createElement('div');ayahArea.dir='rtl';ayahArea.style.cssText='margin-top:12px;padding:20px 18px;border:3px double #b18a4e;border-radius:10px;background:#fffdf5;color:#33251d;min-height:150px;line-height:2.15;font-size:21px;text-align:justify;text-justify:inter-word;transition:background .2s,color .2s';
  const readerStatus=document.createElement('p');readerStatus.textContent='يمكن فتح المصحف المكتوب لبدء القراءة دون إنترنت.';readerStatus.style.cssText='font-size:13px;text-align:center;line-height:1.7;margin:10px 0';
  const loadBtn=document.createElement('button');loadBtn.type='button';loadBtn.textContent='فتح المصحف المكتوب';loadBtn.style.cssText='width:100%;border:0;border-radius:14px;padding:12px;background:var(--berry);color:white;font:800 15px Tajawal;margin-top:10px';
- controls.append(surahPick,ayahPick,nightBtn,smaller,larger,resume,pageBookmarkLabel,pageBookmarkInput,savePageBookmark,openPageBookmark);
- reader.append(readerTitle,readerIntro,quranCredit,controls,ayahArea,readerStatus,loadBtn);body.appendChild(reader);
+ surahPick.style.cssText='width:100%;text-align:center;font-weight:800';
+ reader.append(surahPick,ayahArea,quranCredit);body.appendChild(reader);
  let quranRows=null,nightMode=false,fontSize=21;
  try{nightMode=localStorage.getItem(QURAN_NIGHT_KEY)==='on'}catch(e){}
  let savedAyah={surah:1,ayah:1};try{savedAyah=JSON.parse(localStorage.getItem(QURAN_READER_KEY))||savedAyah}catch(e){}
@@ -953,7 +953,7 @@ function faithCenter(view='hub'){
   const surahHead=document.createElement('div');surahHead.textContent='۞ سورة '+SURAHS[sn-1]+' ۞';surahHead.style.cssText='text-align:center;color:var(--berry);font-weight:800;font-size:.95em;border:1px solid #d5b77e;border-radius:10px;background:linear-gradient(135deg,#fdf3d8,#f8e7c9);padding:6px;margin:0 0 14px;line-height:1.7';frag.appendChild(surahHead);
   if(sn!==1&&sn!==9){const bas=document.createElement('div');bas.textContent='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';bas.style.cssText='text-align:center;margin:0 0 10px;line-height:1.9';frag.appendChild(bas)}
   rows.forEach(x=>{const span=document.createElement('span');span.id='quran-ayah-'+x.surah+'-'+x.ayah;span.textContent=x.text+' ';span.style.cursor='pointer';span.style.borderRadius='8px';if(x.ayah===an){span.style.background=nightMode?'#51405f':'#f7e3a8';span.style.padding='2px 4px'}span.title='اضغط لحفظ موضع القراءة';span.addEventListener('click',()=>{ayahPick.value=String(x.ayah);rememberAyah(sn,x.ayah);renderAyah();readerStatus.textContent='تم حفظ موضع القراءة: سورة '+SURAHS[sn-1]+'، الآية '+x.ayah});frag.appendChild(span);const mark=document.createElement('span');mark.textContent=' ۝'+x.ayah+' ';mark.style.cssText='font-size:.62em;color:#a07c2c;white-space:nowrap';frag.appendChild(mark)});
-  ayahArea.replaceChildren(frag);rememberAyah(sn,an);setReaderTheme();const selectedVerse=document.getElementById('quran-ayah-'+sn+'-'+an);if(selectedVerse)selectedVerse.scrollIntoView({behavior:'smooth',block:'center'});
+  ayahArea.style.textAlign=sn===1?'center':'justify';ayahArea.replaceChildren(frag);rememberAyah(sn,an);setReaderTheme();const selectedVerse=document.getElementById('quran-ayah-'+sn+'-'+an);if(selectedVerse)selectedVerse.scrollIntoView({behavior:'smooth',block:'center'});
  }
  function updateAyahOptions(){
   const sn=Number(surahPick.value),rows=quranRows.filter(x=>x.surah===sn);ayahPick.replaceChildren();
@@ -997,13 +997,13 @@ function faithCenter(view='hub'){
   readerStatus.textContent='رجعناكِ إلى العلامة المحفوظة: صفحة '+mark.page+'، سورة '+SURAHS[mark.surah-1]+'، الآية '+mark.ayah+'.';
  });
 
- surahPick.addEventListener('change',()=>{if(!quranRows)return;updateAyahOptions();renderAyah()});
+ surahPick.addEventListener('change',async()=>{if(!quranRows)await loadQuranText();if(!quranRows)return;ayahPick.value='1';updateAyahOptions();ayahPick.value='1';renderAyah()});
  ayahPick.addEventListener('change',renderAyah);
  nightBtn.addEventListener('click',()=>{nightMode=!nightMode;try{localStorage.setItem(QURAN_NIGHT_KEY,nightMode?'on':'off')}catch(e){}setReaderTheme();if(quranRows)renderAyah()});
  smaller.addEventListener('click',()=>{fontSize=Math.max(19,fontSize-2);setReaderTheme()});
  larger.addEventListener('click',()=>{fontSize=Math.min(36,fontSize+2);setReaderTheme()});
  resume.addEventListener('click',()=>{if(!quranRows){loadQuranText().then(()=>{});return}surahPick.value=String(savedAyah.surah||1);updateAyahOptions();ayahPick.value=String(savedAyah.ayah||1);renderAyah();readerStatus.textContent='عدنا إلى آخر موضع قراءة محفوظ.'});
- setReaderTheme();
+ setReaderTheme();loadQuranText();
  const setQuranTrack=()=>{audio.pause();audio.src=(reciterServers[currentReciter]||reciterServers.husary)+String(sel.value).padStart(3,'0')+'.mp3';audio.load();const label=audio.parentElement.querySelector('p');if(label)label.textContent='القارئ: '+(wantedReciters.find(r=>r.key===currentReciter)||wantedReciters[4]).name};
  sel.onchange=()=>{setQuranTrack();toast('تم اختيار سورة '+SURAHS[Number(sel.value)-1])};
  reciterSel.onchange=()=>{currentReciter=reciterSel.value;try{localStorage.setItem('birQuranReciter',currentReciter)}catch(e){}setQuranTrack();toast('تم اختيار القارئ '+reciterSel.options[reciterSel.selectedIndex].text)};
