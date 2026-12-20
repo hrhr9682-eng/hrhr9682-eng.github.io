@@ -1,0 +1,72 @@
+name: Android2
+on:
+  push:
+    paths:
+      - '.github/workflows/android2.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 <<'PY'
+          import json,urllib.request
+          host='hrhr9682-eng.github.io'
+          icon='https://'+host+'/icon-512.png'
+          p={
+          'packageId':'io.github.hrhr9682eng.bir',
+          'name':'برّ وذِكر وغرزة',
+          'launcherName':'برّ وذكر وغرزة',
+          'display':'standalone',
+          'themeColor':'#8E0F4A',
+          'navigationColor':'#8E0F4A',
+          'navigationColorDark':'#5A0630',
+          'navigationDividerColor':'#8E0F4A',
+          'navigationDividerColorDark':'#5A0630',
+          'backgroundColor':'#FBE6E6',
+          'startUrl':'/',
+          'iconUrl':icon,
+          'maskableIconUrl':icon,
+          'monochromeIconUrl':None,
+          'splashScreenFadeOutDuration':300,
+          'signingMode':'new',
+          'signing':{
+          'file':None,'alias':'bir',
+          'fullName':'Hasnaa',
+          'organization':'Sham Al Karama',
+          'organizationalUnit':'App',
+          'countryCode':'JO',
+          'keyPassword':'Bir2026Sham',
+          'storePassword':'Bir2026Sham'},
+          'appVersion':'1.0.0.0',
+          'appVersionCode':1,
+          'host':host,
+          'webManifestUrl':'https://'+host+'/manifest.json',
+          'fallbackType':'customtabs',
+          'features':{
+          'locationDelegation':{'enabled':True},
+          'playBilling':{'enabled':False}},
+          'shortcuts':[],
+          'additionalTrustedOrigins':[],
+          'shareTarget':None,
+          'orientation':'portrait',
+          'fingerprints':[],
+          'isChromeOSOnly':False,
+          'isMetaQuest':False,
+          'enableNotifications':False}
+          data=json.dumps(p).encode()
+          url='https://pwabuilder-cloudapk'
+          url+='.azurewebsites.net'
+          url+='/generateAppPackage'
+          req=urllib.request.Request(url,data=data)
+          req.add_header('Content-Type','application/json')
+          out=urllib.request.urlopen(req).read()
+          open('package.zip','wb').write(out)
+          print(len(out))
+          PY
+          mkdir out
+          unzip -o package.zip -d out
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-app
+          path: out
