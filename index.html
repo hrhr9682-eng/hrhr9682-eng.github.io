@@ -1161,7 +1161,7 @@ function legalInfo(){
  panel.classList.add('on');body.scrollTop=0;
 }
 const APP_LANG_KEY='birAppLanguage';
-const APP_TRANSLATIONS={
+const APP_TRANSLATIONS={'‹ رجوع':'‹ Back','رجوع':'Back','✎ إضافة اسم الوالدين':"✎ Add Parents' Names",'إضافة اسم الوالدين':"Add Parents' Names",'اسم الوالدين (يظهر في الواجهة والبطاقات)':"Parents' names (shown on home screen and cards)",'مثال: أحمد وآمنة':'e.g. Ahmad and Amina','لغة التطبيق / App Language':'App Language','صلاة الفجر':'Fajr Prayer','تنبيه صلاة الفجر':'Fajr Prayer','صلاة الظهر':'Dhuhr Prayer','تنبيه صلاة الظهر':'Dhuhr Prayer','صلاة العصر':'Asr Prayer','تنبيه صلاة العصر':'Asr Prayer','صلاة المغرب':'Maghrib Prayer','تنبيه صلاة المغرب':'Maghrib Prayer','صلاة العشاء':'Isha Prayer','تنبيه صلاة العشاء':'Isha Prayer','لمن نحب':'For Those We Love','❤️ لمن نحب':'❤️ For Those We Love',
 'برّ الوالدين':'Kindness to Parents','الذِكر':'Remembrance','ذِكر':'Remembrance','غرزة':'Ghazah Crafts',
 'القرآن الكريم والأذكار':'The Holy Quran & Adhkar','القرآن الكريم':'The Holy Quran','المصحف المكتوب':'Written Quran',
 'الإعدادات':'Settings','مشاركة':'Share','إغلاق':'Close','قسم برّ الوالدين':'Kindness to Parents','قسم الذِكر':'Remembrance Section','قسم غرزة':'Ghazah Crafts',
@@ -1222,19 +1222,19 @@ function chooseAppLanguage(){
  try{localStorage.setItem(APP_LANG_KEY,next)}catch(e){}
  applyAppLanguage();
  toast(next==='en'?'English interface selected':'تم اختيار الواجهة العربية');
- settings();
+ restoringPanel=true;settings();restoringPanel=false;
 }
 function settings(){
  pt.textContent='الإعدادات';body.innerHTML='';
  const mk=(t,f)=>{const b=document.createElement('button');b.className='next';b.style.cssText='width:100%;margin:0 auto 12px';b.textContent=t;b.type='button';b.addEventListener('click',f);body.appendChild(b);return b};
  const heading=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='color:var(--berry);text-align:center;margin:20px 0 10px';body.appendChild(h)};
  const line=(label,checked,onChange)=>{const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin:8px 0;font-weight:700';const s=document.createElement('span');s.textContent=label;const i=document.createElement('input');i.type='checkbox';i.checked=!!checked;i.style.cssText='width:22px;height:22px;accent-color:var(--berry)';i.addEventListener('change',()=>onChange(i.checked));l.append(s,i);body.appendChild(l);return i};
- nameFld();heading('لغة التطبيق / App Language');mk('🌐 '+(localStorage.getItem(APP_LANG_KEY)==='en'?'Switch to العربية':'Switch to English'),chooseAppLanguage);heading('حجم الخط');mk('تكبير الخط ＋',()=>size(1));mk('تصغير الخط −',()=>size(-1));
+ nameFld();heading('لغة التطبيق / App Language');mk('🌐 '+(localStorage.getItem(APP_LANG_KEY)==='en'?'Switch to Arabic':'Switch to English'),chooseAppLanguage);heading('حجم الخط');mk('تكبير الخط ＋',()=>size(1));mk('تصغير الخط −',()=>size(-1));
  heading('التنبيهات الصوتية لمواقيت الصلاة');
  let prefs={};try{prefs=JSON.parse(localStorage.getItem('birPrayerAlerts')||'{}')}catch(e){}
  prefs={sound:true,Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true,...prefs};
  line('تفعيل تنبيهات الصلاة',!!prefs.enabled,async v=>{prefs.enabled=v;localStorage.setItem('birPrayerAlerts',JSON.stringify(prefs));await refreshPrayerNotifications(prefs)});
- PRAYER_ALERTS.forEach(([key,label])=>line('تنبيه صلاة '+label,prefs[key]!==false,v=>{prefs[key]=v;localStorage.setItem('birPrayerAlerts',JSON.stringify(prefs));if(prefs.enabled)refreshPrayerNotifications(prefs)}));
+ PRAYER_ALERTS.forEach(([key,label])=>line('صلاة '+label,prefs[key]!==false,v=>{prefs[key]=v;localStorage.setItem('birPrayerAlerts',JSON.stringify(prefs));if(prefs.enabled)refreshPrayerNotifications(prefs)}));
  line('صوت عند الضغط على المسبحة والأذكار',localStorage.getItem('birTapSound')!=='off',v=>{localStorage.setItem('birTapSound',v?'on':'off');toast(v?'تم تشغيل صوت اللمس':'تم إيقاف صوت اللمس')});
  heading('معلومات التطبيق');mk('مشاركة التطبيق',share);mk('المصادر وحقوق النشر',legalInfo);mk('حول التطبيق وخصوصية البيانات',()=>toast('عداداتك ورسائلك محفوظة على هذا الجهاز حالياً.'));
  panel.classList.add('on');body.scrollTop=0;
