@@ -1186,11 +1186,11 @@ Object.assign(APP_TRANSLATIONS,{
 'كانون الثاني':'January','شباط':'February','آذار':'March','نيسان':'April','أيار':'May','حزيران':'June','تموز':'July','آب':'August','أيلول':'September','تشرين الأول':'October','تشرين الثاني':'November','كانون الأول':'December',
 'محرم':'Muharram','صفر':'Safar','ربيع الأول':'Rabi al-Awwal','ربيع الثاني':'Rabi al-Thani','جمادى الأولى':'Jumada al-Ula','جمادى الآخرة':'Jumada al-Akhirah','رجب':'Rajab','شعبان':'Shaban','رمضان':'Ramadan','شوال':'Shawwal','ذو القعدة':'Dhul-Qadah','ذو الحجة':'Dhul-Hijjah'
 });
-function trText(txt,dict,en){
- if(!en){const raw=txt.trim();return dict[raw]?txt.replace(raw,dict[raw]):txt}
- if(!/[\u0600-\u06FF]/.test(txt))return txt;
+function trText(txt,dict,en,sub){
+ if(!en&&!sub){const raw=txt.trim();return dict[raw]?txt.replace(raw,dict[raw]):txt}
+ if(en&&!/[\u0600-\u06FF]/.test(txt))return txt;
  let out=txt;
- (window.__trKeys||(window.__trKeys=Object.keys(dict).sort((a,b)=>b.length-a.length))).forEach(k=>{if(k&&out.includes(k))out=out.split(k).join(dict[k])});
+ (en?(window.__trKeys||(window.__trKeys=Object.keys(dict).sort((a,b)=>b.length-a.length))):(window.__trKeysAr||(window.__trKeysAr=Object.keys(dict).sort((a,b)=>b.length-a.length)))).forEach(k=>{if(k&&out.includes(k))out=out.split(k).join(dict[k])});
  out=out.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
  out=out.replace(/(\d)\s*ص(?![\u0600-\u06FF])/g,'$1 AM').replace(/(\d)\s*م(?![\u0600-\u06FF])/g,'$1 PM');
  out=out.replace(/\sهـ(?![\u0600-\u06FF])/g,' AH');
@@ -1204,7 +1204,7 @@ function applyAppLanguage(){
  const dict=en?APP_TRANSLATIONS:reverse;
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(n=>{const p=n.parentElement;if(!p||['SCRIPT','STYLE','TEXTAREA'].includes(p.tagName)||p.closest('.quran-arabic,[data-no-translate]'))return;{const v=trText(n.nodeValue,dict,en);if(v!==n.nodeValue)n.nodeValue=v}});
+ nodes.forEach(n=>{const p=n.parentElement;if(!p||['SCRIPT','STYLE','TEXTAREA'].includes(p.tagName)||p.closest('.quran-arabic,[data-no-translate]'))return;{const v=trText(n.nodeValue,dict,en,true);if(v!==n.nodeValue)n.nodeValue=v}});
  document.querySelectorAll('[aria-label],[title],[placeholder],[alt]').forEach(el=>['aria-label','title','placeholder','alt'].forEach(a=>{const v=el.getAttribute(a);if(v&&dict[v])el.setAttribute(a,dict[v])}));
  document.title=en?'Birr, Dhikr & Ghazah':'برّ وذِكر وغرزة';
 }
