@@ -1189,6 +1189,8 @@ Object.assign(APP_TRANSLATIONS,{
 function trText(txt,dict,en){
  if(!en){const raw=txt.trim();return dict[raw]?txt.replace(raw,dict[raw]):txt}
  if(!/[\u0600-\u06FF]/.test(txt))return txt;
+ const raw0=txt.trim();if(dict[raw0])return txt.replace(raw0,dict[raw0]);
+ if(txt.length>160)return txt;
  let out=txt;
  (window.__trKeys||(window.__trKeys=Object.keys(dict).sort((a,b)=>b.length-a.length))).forEach(k=>{if(k&&out.includes(k))out=out.split(k).join(dict[k])});
  out=out.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
