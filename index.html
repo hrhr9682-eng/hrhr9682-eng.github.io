@@ -1188,8 +1188,9 @@ Object.assign(APP_TRANSLATIONS,{
 });
 function trText(txt,dict,en){
  if(!en){const raw=txt.trim();return dict[raw]?txt.replace(raw,dict[raw]):txt}
+ if(!/[\u0600-\u06FF]/.test(txt))return txt;
  let out=txt;
- Object.keys(dict).sort((a,b)=>b.length-a.length).forEach(k=>{if(k&&out.includes(k))out=out.split(k).join(dict[k])});
+ (window.__trKeys||(window.__trKeys=Object.keys(dict).sort((a,b)=>b.length-a.length))).forEach(k=>{if(k&&out.includes(k))out=out.split(k).join(dict[k])});
  out=out.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
  out=out.replace(/(\d)\s*ص(?![\u0600-\u06FF])/g,'$1 AM').replace(/(\d)\s*م(?![\u0600-\u06FF])/g,'$1 PM');
  out=out.replace(/\sهـ(?![\u0600-\u06FF])/g,' AH');
@@ -1203,7 +1204,7 @@ function applyAppLanguage(){
  const dict=en?APP_TRANSLATIONS:reverse;
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(n=>{const p=n.parentElement;if(!p||['SCRIPT','STYLE','TEXTAREA'].includes(p.tagName)||p.closest('.quran-arabic,[data-no-translate]'))return;n.nodeValue=trText(n.nodeValue,dict,en)});
+ nodes.forEach(n=>{const p=n.parentElement;if(!p||['SCRIPT','STYLE','TEXTAREA'].includes(p.tagName)||p.closest('.quran-arabic,[data-no-translate]'))return;{const v=trText(n.nodeValue,dict,en);if(v!==n.nodeValue)n.nodeValue=v}});
  document.querySelectorAll('[aria-label],[title],[placeholder],[alt]').forEach(el=>['aria-label','title','placeholder','alt'].forEach(a=>{const v=el.getAttribute(a);if(v&&dict[v])el.setAttribute(a,dict[v])}));
  document.title=en?'Birr, Dhikr & Ghazah':'برّ وذِكر وغرزة';
 }
@@ -1220,12 +1221,12 @@ const appLanguageObserver=new MutationObserver(records=>{
    else if(record.type==='characterData'){
     const n=record.target,p=n.parentElement;
     if(!p||p.closest('.quran-arabic,[data-no-translate]'))return;
-    n.nodeValue=trText(n.nodeValue,dict,en);
+    {const v=trText(n.nodeValue,dict,en);if(v!==n.nodeValue)n.nodeValue=v}
    }else record.addedNodes.forEach(node=>{
-    if(node.nodeType===Node.TEXT_NODE){node.nodeValue=trText(node.nodeValue,dict,en)}
+    if(node.nodeType===Node.TEXT_NODE){const v=trText(node.nodeValue,dict,en);if(v!==node.nodeValue)node.nodeValue=v}
     else if(node.nodeType===Node.ELEMENT_NODE){
      const w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),list=[];while(w.nextNode())list.push(w.currentNode);
-     list.forEach(n=>{if(n.parentElement?.closest('.quran-arabic,[data-no-translate]'))return;n.nodeValue=trText(n.nodeValue,dict,en)});
+     list.forEach(n=>{if(n.parentElement?.closest('.quran-arabic,[data-no-translate]'))return;{const v=trText(n.nodeValue,dict,en);if(v!==n.nodeValue)n.nodeValue=v}});
      const elements=[node,...node.querySelectorAll('[placeholder],[aria-label],[title],[alt]')];
      elements.forEach(el=>['placeholder','aria-label','title','alt'].forEach(a=>{const v=el.getAttribute(a);if(v&&dict[v])el.setAttribute(a,dict[v])}));
     }
