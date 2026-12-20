@@ -1137,7 +1137,9 @@ if(innerHTMLDescriptor&&innerHTMLDescriptor.set){
  });
 }
 function goBack(){
- const previous=panelHistory.pop();
+ if(pt.textContent==='الإعدادات'||pt.textContent==='Settings'){shut();return}
+ let previous=panelHistory.pop();
+ while(previous&&previous.content.textContent.includes('Switch to')&&body.textContent.includes('Switch to'))previous=panelHistory.pop();
  if(!previous){shut();return}
  restoringPanel=true;
  body.replaceChildren(previous.content);
