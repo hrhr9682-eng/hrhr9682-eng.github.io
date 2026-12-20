@@ -1275,7 +1275,7 @@ const im=window.__bannerImg;if(th.photo){}else
 if(th.img&&im&&im.complete&&im.naturalWidth>0){try{c.save();rr(c,90,100,W-180,340,28);c.clip();c.drawImage(im,0,0,im.naturalWidth,im.naturalHeight,90,100,W-180,340);c.restore();c.strokeStyle=th.ac;c.lineWidth=5;rr(c,90,100,W-180,340,28);c.stroke()}catch(e){c.restore()}}
 else if(th.night){c.beginPath();c.arc(W/2,270,110,0,7);c.arc(W/2+45,245,92,0,7);c.fillStyle=th.ac;c.fill('evenodd');c.font='56px sans-serif';c.fillText('✦',W/2-190,200);c.fillText('✦',W/2+210,330);c.font='34px sans-serif';c.fillText('✦',W/2+160,170)}
 else{heart(c,W/2,265,105);c.fillStyle=th.ac;c.fill();heart(c,W/2,265,78);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=5;c.stroke()}
-c.fillStyle=th.ink;c.font='800 '+(th.photo?58:62)+'px'+F;c.fillText(st.to||'إلى والديّ الغاليين',W/2,th.photo?245:545);
+c.fillStyle=th.ink;c.font='800 '+(th.photo?58:62)+'px'+F;c.fillText(st.to||'إلى أمي الغالية',W/2,th.photo?245:545);
 if(st.name){c.fillStyle=th.ac;let sz=108;do{c.font='800 '+sz+'px'+F;sz-=6}while(c.measureText(st.name).width>W-220&&sz>40);c.fillText(st.name,W/2,th.photo?345:655)}
 const dy=th.photo?(st.name?425:340):(st.name?750:645);c.strokeStyle=th.ac;c.lineWidth=3;c.beginPath();c.moveTo(300,dy);c.lineTo(480,dy);c.moveTo(600,dy);c.lineTo(780,dy);c.stroke();heart(c,W/2,dy,18);c.fillStyle=th.ac;c.fill();
 const y0=dy+50;let sz=th.photo?50:58,ln,lh;c.fillStyle=th.ink;for(;sz>=34;sz-=2){c.font='700 '+sz+'px'+F;ln=wrap(c,st.msg,th.photo?800:W-240);lh=sz*1.6;if(ln.length*lh<=(th.photo?715:1130)-y0)break}
@@ -1296,7 +1296,7 @@ const im=new Image();im.id='cardimg';im.alt='معاينة البطاقة';im.sty
 const row=()=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;justify-content:center';body.appendChild(d);return d};
 const inp=(ph,k)=>{const i=document.createElement('input');i.placeholder=ph;i.maxLength=20;i.className='fld';i.value=st[k];i.oninput=()=>{st[k]=i.value.trim();if(k==='name')setName(st[k]);render()};body.appendChild(i)};
 const toRow=row();const toTitle=document.createElement('p');toTitle.className='note';toTitle.textContent='البطاقة لمين؟';body.insertBefore(toTitle,toRow);
-['إلى أمي الغالية','إلى أبي الغالي','إلى والديّ الغاليين','إلى روح أبي الغالي','إلى روح أمي الغالية'].forEach(t=>toRow.appendChild(chip(t.replace('إلى ',''),()=>{st.to=t;render();toast('تم اختيار: '+t)})));
+['إلى أمي الغالية','إلى أبي الغالي'].forEach(t=>toRow.appendChild(chip(t.replace('إلى ',''),()=>{st.to=t;render();toast('تم اختيار: '+t)})));
 inp('الاسم (اختياري)','name');inp('من (اختياري)','from');
 const ta=document.createElement('textarea');ta.className='fld';ta.rows=3;ta.maxLength=160;ta.placeholder='كتابة العبارة هنا، متل ما بدك بالضبط...';ta.value='';st.msg='';ta.oninput=()=>{st.msg=ta.value;render()};body.appendChild(ta);
 const occasionGroups=[
