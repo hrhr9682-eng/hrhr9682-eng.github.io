@@ -954,7 +954,7 @@ function faithCenter(view='hub'){
  let quranRows=null,nightMode=false,fontSize=21;
  try{nightMode=localStorage.getItem(QURAN_NIGHT_KEY)==='on'}catch(e){}
  let savedAyah={surah:1,ayah:1};try{savedAyah=JSON.parse(localStorage.getItem(QURAN_READER_KEY))||savedAyah}catch(e){}
- const quranUrl='./quran-uthmani.txt';
+ const quranUrl='./quran-simple.txt';
  function setReaderTheme(){ayahArea.style.background=nightMode?'#171522':'#fffaf1';ayahArea.style.color=nightMode?'#f5e8d0':'#33251d';nightBtn.textContent=nightMode?'الوضع النهاري':'الوضع الليلي';ayahArea.style.fontSize=fontSize+'px'}
  function rememberAyah(surah,ayah){savedAyah={surah:Number(surah),ayah:Number(ayah)};try{localStorage.setItem(QURAN_READER_KEY,JSON.stringify(savedAyah))}catch(e){}}
  function renderAyah(){
@@ -964,8 +964,8 @@ function faithCenter(view='hub'){
   if(!current){ayahArea.textContent='تعذّر عرض الآية المحددة.';return}
   const frag=document.createDocumentFragment();
   const surahHead=document.createElement('div');surahHead.textContent='۞ سورة '+SURAHS[sn-1]+' ۞';surahHead.style.cssText='text-align:center;color:var(--berry);font-weight:800;font-size:.95em;border:1px solid #d5b77e;border-radius:10px;background:linear-gradient(135deg,#fdf3d8,#f8e7c9);padding:6px;margin:0 0 14px;line-height:1.7';frag.appendChild(surahHead);
-  if(sn!==1&&sn!==9){const bas=document.createElement('div');bas.textContent='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';bas.style.cssText='text-align:center;margin:0 0 10px;line-height:1.9';frag.appendChild(bas)}
-  const cleanText=x=>{let t=x.text;if(x.ayah===1&&sn!==1&&sn!==9)t=t.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/,'');return t};
+  if(sn!==1&&sn!==9){const bas=document.createElement('div');bas.textContent='بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';bas.style.cssText='text-align:center;margin:0 0 10px;line-height:1.9';frag.appendChild(bas)}
+  const cleanText=x=>{let t=x.text;if(x.ayah===1&&sn!==1&&sn!==9&&/بِسْمِ|بسم/.test(t.slice(0,12)))t=t.split(' ').slice(4).join(' ');return t};
   const pages=[];let page=[],len=0;
   rows.forEach(x=>{let words=cleanText(x).split(' ');while(words.length){let take=[];while(words.length&&(len+take.join(' ').length<820||!take.length)){take.push(words.shift());if(take.join(' ').length>=820)break}page.push({ayah:x.ayah,text:take.join(' '),last:!words.length});len+=take.join(' ').length+10;if(len>=820){pages.push(page);page=[];len=0}}});
   if(page.length)pages.push(page);
@@ -986,7 +986,7 @@ function faithCenter(view='hub'){
   loadBtn.disabled=true;loadBtn.textContent='جارٍ تحميل نص المصحف…';readerStatus.textContent='يتم فتح نص المصحف المحفوظ داخل التطبيق، ولا يحتاج إلى اتصال بالإنترنت.';
   try{
    let verseLines=null;
-   try{const api=await fetch('https://api.alquran.cloud/v1/quran/quran-uthmani');if(api.ok){const data=await api.json();const lines=[];data.data.surahs.forEach(su=>su.ayahs.forEach(a=>lines.push(a.text)));if(lines.length===6236)verseLines=lines}}catch(e){}
+   try{const api=await fetch('https://api.alquran.cloud/v1/quran/quran-simple');if(api.ok){const data=await api.json();const lines=[];data.data.surahs.forEach(su=>su.ayahs.forEach(a=>lines.push(a.text)));if(lines.length===6236)verseLines=lines}}catch(e){}
    if(!verseLines){const response=await fetch(quranUrl,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const raw=await response.text();verseLines=raw.split(/\r?\n/).filter(line=>line && line[0]!=='#')}
    if(verseLines.length!==6236)throw new Error('عدد آيات المصحف غير مكتمل: '+verseLines.length);
    const ayahCounts=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
