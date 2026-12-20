@@ -1191,7 +1191,7 @@ function applyAppLanguage(){
 if(en){const w2=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w2.nextNode())ns.push(w2.currentNode);const months={'كانون الثاني':'January','شباط':'February','آذار':'March','نيسان':'April','أيار':'May','حزيران':'June','تموز':'July','آب':'August','أيلول':'September','تشرين الأول':'October','تشرين الثاني':'November','كانون الأول':'December','محرم':'Muharram','صفر':'Safar','ربيع الأول':'Rabi al-Awwal','ربيع الثاني':'Rabi al-Thani','جمادى الأولى':'Jumada al-Ula','جمادى الثانية':'Jumada al-Akhirah','رجب':'Rajab','شعبان':'Shaban','رمضان':'Ramadan','شوال':'Shawwal','ذو القعدة':'Dhul-Qadah','ذو الحجة':'Dhul-Hijjah'};ns.forEach(n=>{let v=n.nodeValue;if(!/[\u0600-\u06FF]/.test(v))return;Object.keys(months).forEach(m=>{if(v.includes(m))v=v.split(m).join(months[m])});v=v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));v=v.replace(/(\d)\s*ص(?![\u0600-\u06FF])/g,'$1 AM').replace(/(\d)\s*م(?![\u0600-\u06FF])/g,'$1 PM');v=v.replace(/\sهـ(?![\u0600-\u06FF])/g,' AH');if(v!==n.nodeValue)n.nodeValue=v})}
  document.title=en?'Birr, Dhikr & Ghazah':'برّ وذِكر وغرزة';
 }
-const appLanguageObserver=new MutationObserver(records=>{
+const appLanguageObserver=new MutationObserver(records=>{if((document.documentElement.lang||'ar')!=='en')return;clearTimeout(window.__langT);window.__langT=setTimeout(()=>{appLanguageObserver.disconnect();try{applyAppLanguage()}catch(e){}const pb=document.getElementById('pbody');if(pb)appLanguageObserver.observe(pb,{childList:true})},60);return;
  // The default Arabic interface is already authored in Arabic; skip expensive subtree scans.
  if((document.documentElement.lang||'ar')!=='en')return;
  if(appLanguageObserver.busy)return;
@@ -1215,9 +1215,9 @@ const appLanguageObserver=new MutationObserver(records=>{
     }
    });
   });
- }finally{appLanguageObserver.busy=false;appLanguageObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']})}
+ }finally{appLanguageObserver.busy=false;(()=>{const pb=document.getElementById('pbody');if(pb)appLanguageObserver.observe(pb,{childList:true})})()}
 });
-appLanguageObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']});
+(()=>{const pb=document.getElementById('pbody');if(pb)appLanguageObserver.observe(pb,{childList:true})})();
 function chooseAppLanguage(){
  const current=(()=>{try{return localStorage.getItem(APP_LANG_KEY)||'ar'}catch(e){return'ar'}})();
  const next=current==='ar'?'en':'ar';
