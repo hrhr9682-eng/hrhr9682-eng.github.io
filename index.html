@@ -120,7 +120,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
   margin:0!important;transform:none!important;
 }
 
-html[lang=en] .azkar-ar-text{display:none}html[lang=en] #pbody{direction:ltr;text-align:left}html[lang=en] #pbody .chip{direction:ltr}html[lang=en] #pbody *{transition:none!important;animation:none!important}.fab{opacity:1!important;visibility:visible!important;z-index:50!important}</style>
+html[lang=en] .azkar-ar-text{display:none}html[lang=en] #pbody{direction:ltr;text-align:left}html[lang=en] #pbody .chip{direction:ltr}html[lang=en] #pbody *{transition:none!important;animation:none!important}.fab{position:absolute!important;top:72px!important;width:44px!important;height:44px!important;opacity:1!important;visibility:visible!important;z-index:50!important}</style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script src="https://hrhr9682-eng.github.io/adhkar-morning.js"></script>
 <script src="https://hrhr9682-eng.github.io/adhkar-evening.js"></script>
@@ -477,7 +477,7 @@ function tasbeehCenter(){
  select.style.display='none';body.appendChild(select);
  const dhikrGrid=document.createElement('div');
  dhikrGrid.style.cssText='display:none;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;padding:2px';
- [...select.options].forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.value;
+ [...select.options].forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=(document.documentElement.lang==='en'&&APP_TRANSLATIONS[o.value])?APP_TRANSLATIONS[o.value]:o.value;
   b.style.cssText='border:1.5px solid var(--gold);border-radius:14px;padding:7px 5px;background:#fff8ec;color:var(--deep);font:700 14px Tajawal;cursor:pointer';
   b.addEventListener('click',()=>{select.value=o.value;select.dispatchEvent(new Event('change'));
    [...dhikrGrid.children].forEach(x=>x.style.background='#fff8ec');b.style.background='#f6c9d8';dhikrGrid.style.display='none';dhikrToggle.textContent='اختر / اختاري الذكر: '+o.value+' ▾'});
@@ -571,7 +571,7 @@ function prayerCenter(){
  const master=document.createElement('input');master.type='checkbox';master.checked=!!alertPrefs.enabled;masterLabel.append(master,document.createTextNode('تفعيل تنبيهات الصلاة'));alertBox.appendChild(masterLabel);
  const soundLabel=document.createElement('label');soundLabel.textContent='صوت التنبيه';soundLabel.style.cssText='display:block;margin:12px 0 6px;font-weight:800;color:var(--berry)';alertBox.appendChild(soundLabel);
  const soundChoice=document.createElement('select');soundChoice.className='fld';soundChoice.setAttribute('aria-label','صوت التنبيه');soundChoice.style.cssText='display:block;width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--gold);border-radius:14px;background:#fff;color:#35152a;font:700 16px Tajawal,sans-serif;appearance:auto;-webkit-appearance:menulist';
- const soundOptions=[['default','افتراضي'],['bird','عصفور'],['adhan','أذان'],['makkah','أذان الحرم المكي'],['strong','نغمة قوية'],['newtone','نغمة الصباح'],['calm','نغمة هادئة'],['silent','بدون صوت']];
+ const soundOptions=[['makkah','أذان الحرم المكي'],['adhan','أذان'],['none','بدون صوت']];
  soundOptions.forEach(([value,label])=>{const option=new Option(label,value);option.style.color='#35152a';option.style.backgroundColor='#fff';soundChoice.add(option)});
  soundChoice.value=soundOptions.some(([value])=>value===alertPrefs.soundChoice)?alertPrefs.soundChoice:'default';alertBox.appendChild(soundChoice);
  function previewAlertSound(v){try{if(window.__pa){window.__pa.pause();window.__pa.currentTime=0;window.__pa=null}if(window.__px){window.__px.close().catch(()=>{});window.__px=null}if(v==='silent')return;if(v==='makkah'){const a=window.__pa=new Audio('https://commons.wikimedia.org/wiki/Special:FilePath/Adhan,%20Great%20Mosque%20of%20Mecca%20-%20Jan%2021,%202013.webm');a.preload='auto';a.volume=.8;a.play().catch(()=>{});return}if(v==='adhan'){const a=window.__pa=new Audio('https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_adhan.ogg');a.volume=.65;a.play().catch(()=>{});return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=window.__px=new A();const notes=v==='bird'?[1800,2400,1800,2600]:v==='calm'?[520,660]:v==='strong'?[990,990,1320,990]:v==='newtone'?[740,880,1100]:[880,880];notes.forEach((f,i)=>{const o=x.createOscillator(),g=x.createGain();o.frequency.value=f;const t=x.currentTime+i*.22;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(x.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
