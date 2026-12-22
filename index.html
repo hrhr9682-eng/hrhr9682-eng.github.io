@@ -1173,7 +1173,7 @@ const APP_TRANSLATIONS={"الحمد لله":"Alhamdulillah","الله أكبر":
 'القرآن الكريم والأذكار':'The Holy Quran & Adhkar','اختيار السورة':'Choose a Surah','اختيار القارئ':'Choose a Reciter',
 'المصحف المكتوب':'Written Quran','قراءة القرآن الكريم من نصّ Tanzil العثماني، مع حفظ موضع التوقف.':'Read the Quran from the Tanzil Uthmani text and save your place.',
 'اختيار السورة':'Choose Surah','اختيار الآية':'Choose Ayah','الوضع الليلي':'Night Mode','الوضع النهاري':'Day Mode','آخر موضع قراءة':'Resume Reading','تحميل المصحف المكتوب':'Load Written Quran','تحميل نص المصحف':'Loading Quran text…','تكبير الخط ＋':'Increase text size ＋','تصغير الخط −':'Decrease text size −',
-'المصادر وحقوق النشر':'Sources & Copyright','حول التطبيق وخصوصية البيانات':'About & Privacy','معلومات التطبيق':'App Information','حجم الخط':'Text Size','لون الخط':'Text Color','الأساسي':'Default','أسود':'Black','عنابي':'Burgundy','بني':'Brown','أخضر':'Green','كحلي':'Navy','تم تغيير لون الخط':'Text color changed',
+'المصادر وحقوق النشر':'Sources & Copyright','حول التطبيق وخصوصية البيانات':'About & Privacy','معلومات التطبيق':'App Information','حجم الخط':'Text Size','لون الخط':'Text Color','الأساسي':'Default','بنفسجي':'Purple','عنابي':'Burgundy','بني':'Brown','أخضر':'Green','كحلي':'Navy','تم تغيير لون الخط':'Text color changed',
 'التنبيهات الصوتية لمواقيت الصلاة':'Prayer Notification Sounds','تفعيل تنبيهات الصلاة':'Enable prayer notifications','صوت عند الضغط على المسبحة':'Tap sound for Tasbeeh','فتح المسبحة الإلكترونية':'Open Electronic Tasbeeh','المسبحة':'Tasbeeh',
 'مشاركة التطبيق':'Share App','مرة واحدة':'Once','إعادة ضبط':'Reset','إيقاف الصوت':'Stop Audio',
 'أذكار الصباح':'Morning Adhkar','أذكار المساء':'Evening Adhkar','أدعية للوالدين':'Prayers for Parents'
@@ -1236,7 +1236,7 @@ function settings(){
  const line=(label,checked,onChange)=>{const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin:8px 0;font-weight:700';const s=document.createElement('span');s.textContent=label;const i=document.createElement('input');i.type='checkbox';i.checked=!!checked;i.style.cssText='width:22px;height:22px;accent-color:var(--berry)';i.addEventListener('change',()=>onChange(i.checked));l.append(s,i);body.appendChild(l);return i};
  nameFld();heading('لغة التطبيق / App Language');mk('🌐 '+(localStorage.getItem(APP_LANG_KEY)==='en'?'Switch to Arabic':'Switch to English'),chooseAppLanguage);heading('حجم الخط');mk('تكبير الخط ＋',()=>size(1));mk('تصغير الخط −',()=>size(-1)); heading('لون الخط');
   const colorRow=document.createElement('div');colorRow.style.cssText='display:flex;justify-content:space-between;gap:6px;margin:4px 0 12px';
-  [['الأساسي','#3b0a24'],['أسود','#111111'],['عنابي','#8e0f4a'],['بني','#5b3413'],['أخضر','#14532d'],['كحلي','#1e3a5f']].forEach(([label,color])=>{
+  [['الأساسي','#3b0a24'],['بنفسجي','#7b2d8b'],['عنابي','#c2185b'],['بني','#5b3413'],['أخضر','#14532d'],['كحلي','#1e3a5f']].forEach(([label,color])=>{
    const wrap=document.createElement('button');wrap.type='button';wrap.style.cssText='background:none;border:none;cursor:pointer;font-family:inherit;padding:2px';
    const dot=document.createElement('span');dot.style.cssText='display:block;width:38px;height:38px;border-radius:50%;margin:0 auto 4px;background:'+color+';border:2px solid var(--gold)';
    const lab=document.createElement('span');lab.textContent=label;lab.style.cssText='font-size:12px;font-weight:700;color:var(--berry)';
