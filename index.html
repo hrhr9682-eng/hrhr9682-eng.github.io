@@ -1295,7 +1295,7 @@ async function shareTxt(t){const _en0=document.documentElement.lang==='en'||(win
 let CARDFILE=null;
 function blob(){return new Promise(r=>cv.toBlob(r,'image/png'))}
 async function shareCard(){const f=CARDFILE;try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'من تطبيق برّ وذِكر وغرزة'});return}}catch(e){if(e.name==='AbortError')return}showSheet()}
-async function saveCard(){const b=await blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='بطاقة-الوالدين.png';document.body.appendChild(a);a.click();a.remove();showSheet()}
+async function saveCard(){const b=await blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=document.documentElement.lang==='en'?'greeting-card.png':'بطاقة-الوالدين.png';document.body.appendChild(a);a.click();a.remove();showSheet()}
 function cards(){pt.textContent='بطاقة معايدة';body.innerHTML='';
 const im=new Image();im.id='cardimg';im.alt='معاينة البطاقة';im.style.cssText='width:100%;aspect-ratio:4/5;object-fit:cover;background:#fff0f5;border-radius:16px;border:2px solid var(--gold);display:block;margin-bottom:14px';body.appendChild(im);
 const row=()=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;justify-content:center';body.appendChild(d);return d};
