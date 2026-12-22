@@ -573,10 +573,10 @@ function prayerCenter(){
  const master=document.createElement('input');master.type='checkbox';master.checked=!!alertPrefs.enabled;masterLabel.append(master,document.createTextNode('تفعيل تنبيهات الصلاة'));alertBox.appendChild(masterLabel);
  const soundLabel=document.createElement('label');soundLabel.textContent='صوت التنبيه';soundLabel.style.cssText='display:block;margin:12px 0 6px;font-weight:800;color:var(--berry)';alertBox.appendChild(soundLabel);
  const soundChoice=document.createElement('select');soundChoice.className='fld';soundChoice.setAttribute('aria-label','صوت التنبيه');soundChoice.style.cssText='display:block;width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--gold);border-radius:14px;background:#fff;color:#35152a;font:700 16px Tajawal,sans-serif;appearance:auto;-webkit-appearance:menulist';
- const soundOptions=[['adhan','أذان'],['calm','تنبيه 1'],['newtone','تنبيه 2'],['light','تنبيه 3'],['none','بدون صوت']];
+ const soundOptions=document.documentElement.lang==='en'?[['adhan','Adhan'],['calm','Alert 1'],['newtone','Alert 2'],['light','Alert 3'],['none','Silent']]:[['adhan','أذان'],['calm','تنبيه 1'],['newtone','تنبيه 2'],['light','تنبيه 3'],['none','بدون صوت']];
  soundOptions.forEach(([value,label])=>{const option=new Option(label,value);option.style.color='#35152a';option.style.backgroundColor='#fff';soundChoice.add(option)});
  soundChoice.value=soundOptions.some(([value])=>value===alertPrefs.soundChoice)?alertPrefs.soundChoice:'adhan';alertBox.appendChild(soundChoice);
- function previewAlertSound(v){try{if(window.__pa){window.__pa.pause();window.__pa.currentTime=0;window.__pa=null}if(window.__px){window.__px.close().catch(()=>{});window.__px=null}if(v==='silent')return;if(v==='adhan'){const a=window.__pa=new Audio('https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_adhan.ogg');a.volume=.65;a.play().catch(()=>{});return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=window.__px=new A();const notes=v==='bird'?[1800,2400,1800,2600]:v==='calm'?[520,660]:v==='strong'?[990,990,1320,990]:v==='newtone'?[740,880,1100]:v==='light'?[1320,1760,1320]:[880,880];notes.forEach((f,i)=>{const o=x.createOscillator(),g=x.createGain();o.frequency.value=f;const t=x.currentTime+i*.22;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(x.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
+ function previewAlertSound(v){try{if(window.__pa){window.__pa.pause();window.__pa.currentTime=0;window.__pa=null}if(window.__px){window.__px.close().catch(()=>{});window.__px=null}if(v==='silent')return;if(v==='adhan'){const a=window.__pa=window.__adhanPre||new Audio('https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_adhan.ogg');a.volume=1;a.play().catch(()=>{});return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=window.__px=new A();const notes=v==='bird'?[1800,2400,1800,2600]:v==='calm'?[520,660]:v==='strong'?[990,990,1320,990]:v==='newtone'?[740,880,1100]:v==='light'?[1320,1760,1320]:[880,880];notes.concat(notes).forEach((f,i)=>{const o=x.createOscillator(),g=x.createGain();o.type='triangle';o.frequency.value=f;const t=x.currentTime+i*.22;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.95,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(x.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
 soundChoice.addEventListener('change',()=>{saveAlertPrefs();previewAlertSound(soundChoice.value);alertStatus.textContent='تم حفظ صوت التنبيه المختار.'});
  const prayerChecks=[];
  const choices=document.createElement('div');choices.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0';
@@ -682,7 +682,7 @@ soundChoice.addEventListener('change',()=>{saveAlertPrefs();previewAlertSound(so
   const date=data.data.date||{};
   const hijri=date.hijri;
   const dateLine=document.createElement('div');dateLine.className='item';dateLine.style.textAlign='center';
-  dateLine.textContent=place+(hijri&&hijri.date?' • '+hijri.date+' '+(hijri.month&&hijri.month.ar||'')+' '+(hijri.year||'هـ'):'');
+  dateLine.textContent=place+(hijri&&hijri.date?' • '+hijri.date+' '+(document.documentElement.lang==='en'?(hijri.month&&hijri.month.en||''):(hijri.month&&hijri.month.ar||''))+' '+(hijri.year||(document.documentElement.lang==='en'?'AH':'هـ')):'');
   results.appendChild(dateLine);
   names.forEach(([key,label])=>{const card=document.createElement('div');card.className='item';card.style.cssText='display:flex;align-items:center;justify-content:space-between;margin:8px 0;padding:14px 18px';const n=document.createElement('b');n.textContent=label;n.style.color='var(--berry)';const t=document.createElement('strong');t.textContent=formatPrayerClock(timings[key]);t.style.cssText='font-size:20px;color:var(--deep);direction:ltr';card.append(n,t);results.appendChild(card)});
   const note=document.createElement('p');note.style.cssText='font-size:12px;text-align:center;line-height:1.8;color:var(--ink)';note.textContent='قد تختلف المواقيت دقائق قليلة عن تقويم المسجد أو الجهة الرسمية في منطقتك.';results.appendChild(note);
@@ -709,11 +709,11 @@ soundChoice.addEventListener('change',()=>{saveAlertPrefs();previewAlertSound(so
    if(!res.ok)throw new Error('تعذّر الاتصال بمصدر المواقيت.');
    const data=await res.json();if(data.code!==200)throw new Error('تعذّر حساب مواقيت الصلاة.');
    localStorage.setItem('birPrayerLocation',JSON.stringify({lat,lon,city:'موقعي الحالي',country:''}));
-   city.value='';country.value='';display(data,'مواقيت موقعي الحالي');status.textContent='تم تحديد موقعك وتحديث المواقيت';
+   city.value='';country.value='';display(data,document.documentElement.lang==='en'?'Prayer times for my location':'مواقيت موقعي الحالي');status.textContent=document.documentElement.lang==='en'?'Your location was set and prayer times updated.':'تم تحديد موقعك وتحديث المواقيت';
   }catch(e){status.textContent=(e&&e.message)||'تعذّر جلب المواقيت لموقعك. اختيار المدينة يدوياً.'}
   finally{locate.disabled=false}
  }
-  panel.classList.add('on');body.scrollTop=0;try{location.hash='prayer-times'}catch(e){}
+  panel.classList.add('on');body.scrollTop=0;try{location.hash='prayer-times'}catch(e){}try{if(!window.__adhanPre){window.__adhanPre=new Audio('https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_adhan.ogg');window.__adhanPre.preload='auto';window.__adhanPre.load()}}catch(e){}
  const last=saved.lat!=null&&saved.lon!=null;
  if(last){
   city.value='';country.value='';
