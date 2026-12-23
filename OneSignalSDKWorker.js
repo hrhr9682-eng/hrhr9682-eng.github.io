@@ -1,4 +1,4 @@
-const CACHE='bir-offline-v5';
+const CACHE='bir-offline-v6';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./adhan.ogg'])).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 function fix(t){
@@ -10,6 +10,9 @@ function fix(t){
  t=t.replace("toast('حجم الخط '+fs)","toast(document.documentElement.lang==='en'?'Text size '+fs:'حجم الخط '+fs)");
  t=t.replace("toast(v?'تم تشغيل صوت اللمس':'تم إيقاف صوت اللمس')","toast(document.documentElement.lang==='en'?(v?'Tap sound on':'Tap sound off'):(v?'تم تشغيل صوت اللمس':'تم إيقاف صوت اللمس'))");
  t=t.replace("applyAppLanguage();\n toast","applyAppLanguage();try{chLabel()}catch(e){}\n toast");
+ t=t.replace("'رسالة من القلب':'A Message from the Heart'","'رسالة من القلب':'A Message from the Heart','رسائل صباحية ومسائية':'Morning & Evening Messages'");
+ const inject="<script>(function(){function cap(id,ar,en){var b=document.getElementById(id);if(!b||b.dataset.cap)return;b.dataset.cap=1;var w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:6px';b.parentNode.insertBefore(w,b);w.appendChild(b);var c=document.createElement('div');c.className='card-cap';c.dataset.ar=ar;c.dataset.en=en;c.style.cssText='font-weight:800;font-size:17px;color:#8a1038;text-align:center';c.textContent=document.documentElement.lang==='en'?en:ar;w.appendChild(c)}function run(){cap('heartMsgBtn','رسالة من القلب','A Message from the Heart');cap('greetingsBtn','رسائل صباحية ومسائية','Morning & Evening Messages');document.querySelectorAll('.card-cap').forEach(function(c){c.textContent=document.documentElement.lang==='en'?c.dataset.en:c.dataset.ar})}run();new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})})();<\/script>";
+ if(!t.includes('card-cap'))t=t.replace('</body>',inject+'</body>');
  return t;
 }
 self.addEventListener('fetch',e=>{
