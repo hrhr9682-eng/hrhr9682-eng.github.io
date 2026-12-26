@@ -27,7 +27,7 @@ self.addEventListener('fetch',e=>{
  e.respondWith(
   fetch(e.request).then(async res=>{
    let out=res;
-   if(url.endsWith('/')||url.includes('index.html')){
+   if(new URL(url).pathname==='/'||url.includes('index.html')){
     try{out=new Response(fix(await res.clone().text()),{headers:res.headers})}catch(err){}
    }
    const copy=out.clone();
