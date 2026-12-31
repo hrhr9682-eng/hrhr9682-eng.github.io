@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
-      - uses: android-actions/setup-android@v3
+    
       - name: Write app files
         run: |
           mkdir -p $(dirname app/src/main/java/com/bir/app/MainActivity.java)
