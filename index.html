@@ -282,6 +282,8 @@ function runPrayerAlertCheck(){
   const stamp=today+'-'+key;let sent=[];try{sent=JSON.parse(localStorage.getItem('birPrayerAlertsSent')||'[]')}catch(e){}
   if(sent.includes(stamp))return;
   try{sent.push(stamp);localStorage.setItem('birPrayerAlertsSent',JSON.stringify(sent.slice(-30)))}catch(e){}
+  try{new Notification('حان وقت صلاة '+label,{body:'الله أكبر، حان الآن وقت صلاة '+label})}catch(e){}
+  try{if(prefs.soundChoice==='adhan'||!prefs.soundChoice){const a=new Audio('https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_adhan.ogg');a.volume=1;a.play().catch(()=>{})}}catch(e){}
  });
 }
 function startPrayerAlerts(timings){
@@ -646,7 +648,7 @@ soundChoice.addEventListener('change',()=>{saveAlertPrefs();previewAlertSound(so
       }catch(error){reject(error)}
      });
     });
-    alertStatus.textContent='تم تسجيل هذا الهاتف لاستقبال تنبيهات الصلاة. جارٍ استكمال جدولة المواقيت.';
+    {const t=window.__birCurrentPrayerTimings||{};const now=new Date();const cur=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');const nx=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']].find(([k])=>String(t[k]||'').split(' ')[0]>cur);alertStatus.textContent=nx?('تم تفعيل التنبيهات. الصلاة الجاية '+nx[1]+' الساعة '+String(t[nx[0]]).split(' ')[0]+'. خلي صفحة المواقيت مفتوحة ليوصلك الأذان.'):'تم تفعيل التنبيهات. خلي صفحة المواقيت مفتوحة ليوصلك الأذان.';}
     saveAlertPrefs();
    }catch(error){
     master.checked=false;
