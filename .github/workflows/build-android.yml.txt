@@ -1,0 +1,180 @@
+name: Build Android
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/build-android.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: android-actions/setup-android@v3
+      - name: Write app files
+        run: |
+          mkdir -p $(dirname app/src/main/java/com/bir/app/MainActivity.java)
+          cat > app/src/main/java/com/bir/app/MainActivity.java <<'EOF'
+          
+          package com.bir.app;
+          import android.app.*;import android.content.*;import android.os.*;import android.webkit.*;import android.Manifest;import android.content.pm.PackageManager;
+          import org.json.*;import java.util.*;
+          public class MainActivity extends Activity{
+           WebView w;
+           protected void onCreate(Bundle b){super.onCreate(b);w=new WebView(this);setContentView(w);
+            w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);
+            w.setWebViewClient(new WebViewClient());w.setWebChromeClient(new WebChromeClient(){
+             public void onGeolocationPermissionsShowPrompt(String o,GeolocationPermissions.Callback c){c.invoke(o,true,false);}});
+            w.getSettings().setGeolocationEnabled(true);
+            w.addJavascriptInterface(new Bridge(),"AndroidBridge");
+            if(checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
+             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS,Manifest.permission.ACCESS_FINE_LOCATION},1);
+            w.loadUrl("https://hrhr9682-eng.github.io/?app=1");}
+           public void onBackPressed(){if(w.canGoBack())w.goBack();else super.onBackPressed();}
+           public class Bridge{
+            @JavascriptInterface public void requestPermission(){
+             runOnUiThread(()->requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS,Manifest.permission.ACCESS_FINE_LOCATION},1));}
+            @JavascriptInterface public String getCurrentPosition(){return "{\"coords\":{\"latitude\":31.9539,\"longitude\":35.9106}}";}
+            @JavascriptInterface public void scheduleTest(String v){Alarms.schedule(MainActivity.this,System.currentTimeMillis()+5000,"تجربة",v);}
+            @JavascriptInterface public String scheduleDays(String daysJson,String prefsJson){
+             try{JSONArray days=new JSONArray(daysJson);JSONObject p=new JSONObject(prefsJson);
+              Alarms.cancelAll(MainActivity.this);int n=0;
+              String[][] pr={{"Fajr","الفجر"},{"Dhuhr","الظهر"},{"Asr","العصر"},{"Maghrib","المغرب"},{"Isha","العشاء"}};
+              for(int i=0;i<days.length();i++){JSONObject d=days.getJSONObject(i);JSONObject t=d.optJSONObject("timings");if(t==null)continue;
+               String[] dp=d.getString("date").split("-");
+               for(String[] x:pr){if(p.has(x[0])&&!p.optBoolean(x[0],true))continue;
+                String tm=t.optString(x[0],"").split(" ")[0];if(!tm.contains(":"))continue;String[] hm=tm.split(":");
+                Calendar c=Calendar.getInstance();c.set(Integer.parseInt(dp[0]),Integer.parseInt(dp[1])-1,Integer.parseInt(dp[2]),Integer.parseInt(hm[0]),Integer.parseInt(hm[1]),0);
+                if(c.getTimeInMillis()>System.currentTimeMillis()){Alarms.schedule(MainActivity.this,c.getTimeInMillis(),x[1],p.optString("soundChoice","adhan"));n++;}}}
+              return "{\"scheduled\":"+n+"}";}catch(Exception e){return "{\"scheduled\":0}";}}
+           }
+          }
+          
+          EOF
+          mkdir -p $(dirname app/src/main/java/com/bir/app/Alarms.java)
+          cat > app/src/main/java/com/bir/app/Alarms.java <<'EOF'
+          
+          package com.bir.app;
+          import android.app.*;import android.content.*;import org.json.*;
+          public class Alarms{
+           static void schedule(Context ctx,long when,String label,String sound){
+            Intent i=new Intent(ctx,AdhanReceiver.class);i.putExtra("label",label);i.putExtra("sound",sound);
+            int id=(int)(when/60000);
+            PendingIntent pi=PendingIntent.getBroadcast(ctx,id,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+            AlarmManager am=(AlarmManager)ctx.getSystemService(Context.ALARM_SERVICE);
+            try{am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,when,pi);}catch(Exception e){am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,when,pi);}
+            try{SharedPreferences sp=ctx.getSharedPreferences("alarms",0);JSONArray a=new JSONArray(sp.getString("list","[]"));
+             JSONObject o=new JSONObject();o.put("when",when);o.put("label",label);o.put("sound",sound);a.put(o);
+             sp.edit().putString("list",a.toString()).apply();}catch(Exception e){}}
+           static void cancelAll(Context ctx){ctx.getSharedPreferences("alarms",0).edit().putString("list","[]").apply();}
+           static void reschedule(Context ctx){
+            try{JSONArray a=new JSONArray(ctx.getSharedPreferences("alarms",0).getString("list","[]"));
+             for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);
+              if(o.getLong("when")>System.currentTimeMillis())schedule(ctx,o.getLong("when"),o.getString("label"),o.optString("sound","adhan"));}}catch(Exception e){}}
+          }
+          
+          EOF
+          mkdir -p $(dirname app/src/main/java/com/bir/app/AdhanReceiver.java)
+          cat > app/src/main/java/com/bir/app/AdhanReceiver.java <<'EOF'
+          
+          package com.bir.app;
+          import android.content.*;import android.os.*;
+          public class AdhanReceiver extends BroadcastReceiver{
+           public void onReceive(Context c,Intent i){
+            Intent s=new Intent(c,AdhanService.class);s.putExtra("label",i.getStringExtra("label"));s.putExtra("sound",i.getStringExtra("sound"));
+            if(Build.VERSION.SDK_INT>=26)c.startForegroundService(s);else c.startService(s);}}
+          
+          EOF
+          mkdir -p $(dirname app/src/main/java/com/bir/app/BootReceiver.java)
+          cat > app/src/main/java/com/bir/app/BootReceiver.java <<'EOF'
+          
+          package com.bir.app;
+          import android.content.*;
+          public class BootReceiver extends BroadcastReceiver{
+           public void onReceive(Context c,Intent i){Alarms.reschedule(c);}}
+          
+          EOF
+          mkdir -p $(dirname app/src/main/java/com/bir/app/AdhanService.java)
+          cat > app/src/main/java/com/bir/app/AdhanService.java <<'EOF'
+          
+          package com.bir.app;
+          import android.app.*;import android.content.*;import android.media.*;import android.os.*;
+          public class AdhanService extends Service{
+           MediaPlayer mp;public IBinder onBind(Intent i){return null;}
+           public int onStartCommand(Intent i,int f,int id){
+            String label=i.getStringExtra("label");String sound=i.getStringExtra("sound");
+            NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
+            if(Build.VERSION.SDK_INT>=26)nm.createNotificationChannel(new NotificationChannel("prayer","تنبيهات الصلاة",NotificationManager.IMPORTANCE_HIGH));
+            Intent open=new Intent(this,MainActivity.class);
+            PendingIntent pi=PendingIntent.getActivity(this,0,open,PendingIntent.FLAG_IMMUTABLE);
+            Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,"prayer"):new Notification.Builder(this);
+            b.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("حان وقت صلاة "+label)
+             .setContentText("الله أكبر، حان الآن وقت صلاة "+label).setContentIntent(pi).setAutoCancel(true);
+            startForeground(1,b.build());
+            if("adhan".equals(sound)){try{mp=new MediaPlayer();
+             mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+             mp.setDataSource("https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_adhan.ogg");
+             mp.setOnPreparedListener(MediaPlayer::start);
+             mp.setOnCompletionListener(m->{stopForeground(true);stopSelf();});
+             mp.prepareAsync();}catch(Exception e){stopForeground(true);stopSelf();}}
+            else{try{android.net.Uri u=android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
+             android.media.RingtoneManager.getRingtone(this,u).play();}catch(Exception e){}
+             new Handler(Looper.getMainLooper()).postDelayed(()->{stopForeground(true);stopSelf();},4000);}
+            return START_NOT_STICKY;}
+           public void onDestroy(){if(mp!=null){try{mp.stop();}catch(Exception e){}mp.release();}super.onDestroy();}
+          }
+          
+          EOF
+          mkdir -p $(dirname app/src/main/AndroidManifest.xml)
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+           <uses-permission android:name="android.permission.INTERNET"/>
+           <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+           <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+           <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+           <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+           <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+           <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+           <uses-permission android:name="android.permission.WAKE_LOCK"/>
+           <application android:label="بر وذكر وغرزة" android:usesCleartextTraffic="true">
+            <activity android:name=".MainActivity" android:exported="true">
+             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+            </activity>
+            <receiver android:name=".AdhanReceiver" android:exported="false"/>
+            <receiver android:name=".BootReceiver" android:exported="true">
+             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+            </receiver>
+            <service android:name=".AdhanService" android:foregroundServiceType="mediaPlayback"/>
+           </application>
+          </manifest>
+          
+          EOF
+          mkdir -p $(dirname settings.gradle)
+          cat > settings.gradle <<'EOF'
+          rootProject.name='bir'
+          include ':app'
+          
+          EOF
+          mkdir -p $(dirname build.gradle)
+          cat > build.gradle <<'EOF'
+          buildscript{repositories{google();mavenCentral()}dependencies{classpath 'com.android.tools.build:gradle:8.5.2'}}
+          
+          EOF
+          mkdir -p $(dirname app/build.gradle)
+          cat > app/build.gradle <<'EOF'
+          apply plugin:'com.android.application'
+          android{namespace 'com.bir.app';compileSdk 34;defaultConfig{applicationId 'com.bir.app';minSdk 26;targetSdk 34;versionCode 2;versionName '2.0'}}
+          
+          EOF
+          mkdir -p $(dirname gradle.properties)
+          cat > gradle.properties <<'EOF'
+          android.useAndroidX=false
+          org.gradle.jvmargs=-Xmx2g
+          
+          EOF
+      - name: Build APK
+        run: |
+          gradle wrapper --gradle-version 8.7
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: {name: bir-app, path: app/build/outputs/apk/debug/app-debug.apk}
